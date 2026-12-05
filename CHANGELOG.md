@@ -5,7 +5,7 @@
 - Añade corrección y anulación auditadas; los pagos anulados se conservan y no cuentan como ingresos. Se bloquea el borrado de tickets que conservan operaciones de pago.
 - Contabilidad presenta cada pago confirmado como ingreso individual por su fecha real y enlaza al ticket original. Los movimientos ECN manuales siguen separados.
 - El precio final no se altera por los pagos y se bloquean importes que superen el saldo pendiente. Al completar el cobro, el ticket pasa a «Entregado / Conforme».
-- El historial se guarda dentro del registro del ticket y viaja mediante el tipo de sincronización de tickets ya existente; no requiere cambios de esquema en Supabase. Los conflictos siguen las reglas de sincronización del ticket.
+- El historial se guarda dentro del registro del ticket y viaja mediante el tipo de sincronización de tickets ya existente; no requiere cambios de esquema en Supabase. Si ambos dispositivos agregan pagos distintos y el resto del ticket coincide, se ofrece una combinación segura por `paymentId`; conflictos sobre el mismo pago o sobre otros campos siguen requiriendo resolución manual.
 - Solo Sandbox; Main y Supabase sin cambios.
 
 ## V6.0.71beta — mostrar correctamente el rol de Administrador Global
