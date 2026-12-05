@@ -207,3 +207,26 @@ Se inspeccionaron específicamente:
 6. Probar la presentación en pantalla móvil y, si es posible, tema claro y oscuro.
 
 No activar sincronización productiva adicional ni modificar Main hasta que el usuario comunique el resultado de esta comprobación y se evalúe la compatibilidad entre versiones.
+
+
+## 12. Ajuste visual de Contabilidad — 2026-12-05 (V6.0.74beta)
+
+### Observación del usuario
+En Android, la nueva vista de Contabilidad mostraba pagos como tarjetas independientes con menos información que la tarjeta económica anterior. Los tickets antiguos sin libro de pagos conservaban la distribución anterior, produciendo una mezcla visual difícil de interpretar. El usuario solicitó conservar la estética anterior: tarjeta por ticket con botón «Examinar» y, dentro del detalle, acceso «Ver ticket en Histórico».
+
+### Cambios aplicados en Sandbox
+- La lista de Contabilidad ahora se construye por ticket, no por pago. Los pagos de un mismo ticket quedan agrupados y no generan tarjetas repetidas.
+- Se conserva el diseño `economyCard()` con inversión, ganancia total, tasa, incremento del taller, impacto total, estado y técnico.
+- Para tickets con libro de pagos se añade un resumen con total cobrado, saldo pendiente y cantidad de operaciones.
+- El botón «Examinar» abre el diálogo de Economía, donde se integra `paymentHistoryMarkup()` con todas las operaciones, estados, auditoría y acciones de pago.
+- Dentro del diálogo se añade «Ver ticket en Histórico».
+- El período filtra las tarjetas por fecha de al menos un pago del ticket, pero el historial dentro de Examinar conserva todos los pagos del ticket.
+- Los movimientos ECN continúan como tarjetas independientes.
+- Se mantiene `economyUnified()` para los cálculos de ingresos por fecha de cada pago; `economyDisplayRows()` solo cambia la presentación.
+- Actualizados estilos responsive, versión `6.0.74beta`, `app.js?v=145`, caché `nexum-v155` y changelog.
+
+### Pendiente de validación
+- Ejecutar pruebas de contrato y lógica.
+- Comprobar visualmente en Android tickets antiguos y migrados, con uno o varios pagos y pagos anulados.
+- Verificar filtros temporales, acciones de pago, acceso a Histórico y movimientos ECN.
+- No se modificó Main ni Supabase.
