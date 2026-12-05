@@ -21,3 +21,7 @@ assert.ok(html.includes('id="paymentDialog"'));
 assert.ok(html.indexOf("payments-ui.js") < html.indexOf("app.js?v=143"));
 assert.ok(sw.includes("./payments-core.js") && sw.includes("./payments-ui.js"));
 console.log("payment-ledger integration contract: OK");
+
+assert.ok(app.includes("function economyDisplayRows()"));
+assert.ok(app.includes("paymentHistoryMarkup(x)"));
+assert.ok(app.includes("Total cobrado"));
