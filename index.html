@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#102a43"><meta name="description" content="Gestión local del taller NEXUM"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="NEXUM"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>NEXUM — Taller · V6.0.71beta</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png" type="image/png"><link rel="stylesheet" href="styles.css?v=115">
+<title>NEXUM — Taller · V6.0.72beta</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png" type="image/png"><link rel="stylesheet" href="styles.css?v=116">
 </head>
 <body class="auth-locked">
 <section id="loginGate" class="auth-gate" aria-labelledby="loginGateTitle"><div class="auth-gate-brand"><img src="logo-oscuro.svg" alt="NEXUM"><h1 id="loginGateTitle">Acceso a NEXUM Taller</h1><p>Inicia sesión para continuar.</p></div><div id="loginGateContent"></div><section id="cloudRecoveryPanel" class="card hidden"><h2>Recuperar contraseña</h2><p class="muted">Escribe tu usuario NEXUM o el correo asociado a la cuenta.</p><form id="cloudRecoveryForm"><label>Usuario o correo<input id="cloudRecoveryIdentifier" autocomplete="username" required maxlength="254"></label><div class="actions"><button class="primary" id="cloudRecoverySubmitBtn" type="submit">Enviar enlace de recuperación</button><button class="secondary" id="cloudRecoveryBack" type="button">Volver al inicio de sesión</button></div><p id="cloudRecoveryMessage" class="field-help" role="status"></p></form></section><section id="cloudPasswordResetPanel" class="card hidden"><h2>Crear nueva contraseña</h2><p class="muted">Elige una contraseña nueva para tu cuenta.</p><label>Nueva contraseña<input id="cloudResetPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><label>Confirmar contraseña<input id="cloudResetPasswordConfirm" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><button class="primary" id="cloudPasswordResetBtn" type="button">Actualizar contraseña</button><p id="cloudPasswordResetMessage" class="field-help" role="status"></p></section></section>
@@ -55,7 +55,7 @@
 <label>Diagnóstico<textarea id="diagnostico"></textarea></label>
 <label>Técnico<input id="tecnico"></label>
 <label>Estado<select id="estado"></select></label>
-<div class="three"><label>Inversión<input id="inversion" type="number" min="0" step="0.01" placeholder="Costo real del trabajo"></label><label>Margen<input id="margen" type="number" min="0" step="0.01"></label><label>Precio final<input id="precio" type="number" min="0" step="0.01"></label></div><div class="two"><label>Moneda<select id="moneda"><option>CUP</option><option>USD</option></select></label><label>Cambio monetario actual<input id="tasa" type="number" min="0" step="0.01"></label></div><small class="field-help">La tasa mostrada es la actual. Si la cambias aquí, se guarda como nueva tasa para las próximas operaciones. La operación conserva la tasa utilizada al guardarse.</small>
+<div class="three"><label>Inversión<input id="inversion" type="number" min="0" step="0.01" placeholder="Costo real del trabajo"></label><label>Margen<input id="margen" type="number" min="0" step="0.01"></label><label>Precio final<input id="precio" type="number" min="0" step="0.01"></label></div><label>Pago inicial recibido (opcional)<input id="pagoInicial" type="number" min="0" step="0.01" value="0"><small class="field-help">Se registra como la primera operación del historial, con fecha de hoy y la moneda/tasa del ticket. No puede superar el Precio final.</small></label><div class="two"><label>Moneda<select id="moneda"><option>CUP</option><option>USD</option></select></label><label>Cambio monetario actual<input id="tasa" type="number" min="0" step="0.01"></label></div><small class="field-help">La tasa mostrada es la actual. Si la cambias aquí, se guarda como nueva tasa para las próximas operaciones. La operación conserva la tasa utilizada al guardarse.</small>
 <label>Accesorios<input id="accesorios"></label>
 <label>Notas<textarea id="notas"></textarea></label><label>Fotos del equipo<input id="fotos" type="file" accept="image/*" multiple><small class="field-help">Hasta 10 fotos. Se guardan en un repositorio separado de la base de datos principal.</small></label><div id="photoPreview" class="photo-preview"></div>
 <div class="actions"><button class="primary" type="submit">INGRESAR EQUIPO</button><button class="secondary" type="button" id="clearBtn">Limpiar</button></div>
@@ -124,6 +124,9 @@
 <dialog id="detailDialog"><div class="card dialogcard"><button class="close" id="closeDialog">×</button><h2 id="detailTitle">Examinar</h2><div id="detailBody"></div></div></dialog>
 <dialog id="economyDialog"><div class="card dialogcard"><button class="close" onclick="$('economyDialog').close()">×</button><h2 id="economyDialogTitle">Economía</h2><div id="economyDialogBody"></div></div></dialog>
 <dialog id="movementDialog"><div class="card dialogcard"><button class="close" onclick="$('movementDialog').close()">×</button><h2 id="movementDialogTitle">Movimiento</h2><div id="movementDialogBody"></div></div></dialog>
+<dialog id="paymentDialog"><div class="card dialogcard"><button class="close" onclick="this.parentElement.parentElement.close()">×</button><h2 id="paymentDialogTitle">Pago</h2><div id="paymentDialogBody"></div></div></dialog>
 <script src="sync-core.js"></script>
-<script src="app.js?v=142"></script>
+<script src="payments-core.js"></script>
+<script src="payments-ui.js"></script>
+<script src="app.js?v=143"></script>
 </body></html>
