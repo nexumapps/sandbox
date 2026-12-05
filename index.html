@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#102a43"><meta name="description" content="Gestión local del taller NEXUM"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="NEXUM"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>NEXUM — Taller · V6.0.77beta</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png" type="image/png"><link rel="stylesheet" href="styles.css?v=118">
+<title>NEXUM — Taller · V6.0.78beta</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png" type="image/png"><link rel="stylesheet" href="styles.css?v=119">
 </head>
 <body class="auth-locked">
 <section id="loginGate" class="auth-gate" aria-labelledby="loginGateTitle"><div class="auth-gate-brand"><img src="logo-oscuro.svg" alt="NEXUM"><h1 id="loginGateTitle">Acceso a NEXUM Taller</h1><p>Inicia sesión para continuar.</p></div><div id="loginGateContent"></div><section id="cloudRecoveryPanel" class="card hidden"><h2>Recuperar contraseña</h2><p class="muted">Escribe tu usuario NEXUM o el correo asociado a la cuenta.</p><form id="cloudRecoveryForm"><label>Usuario o correo<input id="cloudRecoveryIdentifier" autocomplete="username" required maxlength="254"></label><div class="actions"><button class="primary" id="cloudRecoverySubmitBtn" type="submit">Enviar enlace de recuperación</button><button class="secondary" id="cloudRecoveryBack" type="button">Volver al inicio de sesión</button></div><p id="cloudRecoveryMessage" class="field-help" role="status"></p></form></section><section id="cloudPasswordResetPanel" class="card hidden"><h2>Crear nueva contraseña</h2><p class="muted">Elige una contraseña nueva para tu cuenta.</p><label>Nueva contraseña<input id="cloudResetPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><label>Confirmar contraseña<input id="cloudResetPasswordConfirm" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><button class="primary" id="cloudPasswordResetBtn" type="button">Actualizar contraseña</button><p id="cloudPasswordResetMessage" class="field-help" role="status"></p></section></section>
@@ -29,17 +29,17 @@
   <button type="button" data-view="estadisticas" class="sidebar-link"><span class="sidebar-symbol">▥</span><span>Análisis de datos</span></button>
   <button type="button" data-view="configuracion" class="sidebar-link"><span class="sidebar-symbol">⚙</span><span>Configuración</span></button>
  </nav>
- <div class="sidebar-footer"><strong class="sidebar-app-name">Gestión del Taller</strong><small>El menú no modifica ni sincroniza datos por sí mismo.</small></div>
+ <div class="sidebar-footer"><strong class="sidebar-app-name">Gestión del Taller</strong><small>Accesos a las áreas de trabajo.</small></div>
 </aside>
 <main>
 <section id="inicio" class="view active">
- <div class="hero"><h2>Panel del taller</h2><p>Una vista rápida del trabajo actual.</p></div>
+ <div class="hero"><h2>Panel del taller</h2><p>Resumen del trabajo actual.</p></div>
  <div id="stats" class="grid"></div>
  <div class="home-actions"><button class="primary big" data-view-target="nuevo">＋ Nuevo ticket</button><button class="secondary big" data-view-target="cola">Ver cola</button><button class="secondary big" data-view-target="historico">Ver histórico</button></div>
  
 </section>
 
-<section id="nuevo" class="view"><div class="card"><h2>Nuevo equipo</h2><p class="muted">Solo Cliente, Contacto y Equipo son obligatorios para crear el registro.</p>
+<section id="nuevo" class="view"><div class="card"><h2>Nuevo equipo</h2><p class="muted">Completa los datos del equipo y del cliente.</p><details class="info-help"><summary aria-label="Ayuda sobre campos obligatorios">?</summary><span>Cliente, Contacto y Equipo son los únicos campos obligatorios. El resto puede completarse después.</span></details>
 <form id="caseForm">
 <div class="two"><label>ID equipo<input id="id" placeholder="Ej.: EQ-0001"></label><label>Ticket<input id="ticketId" readonly></label></div>
 <div class="two"><label>Fecha de entrada<input id="fechaEntrada" type="date"></label><label>Fecha de salida<div class="date-clear-row"><input id="fechaSalida" type="date"><button type="button" class="secondary" onclick="$('fechaSalida').value=''">Borrar fecha</button></div></label></div>
@@ -55,28 +55,28 @@
 <label>Diagnóstico<textarea id="diagnostico"></textarea></label>
 <label>Técnico<input id="tecnico"></label>
 <label>Estado<select id="estado"></select></label>
-<div class="three"><label>Inversión<input id="inversion" type="number" min="0" step="0.01" placeholder="Costo real del trabajo"></label><label>Margen<input id="margen" type="number" min="0" step="0.01"></label><label>Precio final<input id="precio" type="number" min="0" step="0.01"></label></div><label>Pago inicial recibido (opcional)<input id="pagoInicial" type="number" min="0" step="0.01" value="0"><small class="field-help">Se registra como la primera operación del historial, con fecha de hoy y la moneda/tasa del ticket. No puede superar el Precio final.</small></label><div class="two"><label>Moneda<select id="moneda"><option>CUP</option><option>USD</option></select></label><label>Cambio monetario actual<input id="tasa" type="number" min="0" step="0.01"></label></div><small class="field-help">La tasa mostrada es la actual. Si la cambias aquí, se guarda como nueva tasa para las próximas operaciones. La operación conserva la tasa utilizada al guardarse.</small>
+<div class="three"><label>Inversión<input id="inversion" type="number" min="0" step="0.01" placeholder="Costo real del trabajo"></label><label>Margen<input id="margen" type="number" min="0" step="0.01"></label><label>Precio final<input id="precio" type="number" min="0" step="0.01"></label></div><label>Pago inicial recibido (opcional)<input id="pagoInicial" type="number" min="0" step="0.01" value="0"><details class="info-help"><summary aria-label="Ayuda sobre pago inicial">?</summary><span>Se guarda como primer pago, con fecha de hoy y la moneda y tasa del ticket. No puede superar el Precio final.</span></details></label><div class="two"><label>Moneda<select id="moneda"><option>CUP</option><option>USD</option></select></label><label>Cambio monetario actual<input id="tasa" type="number" min="0" step="0.01"></label></div><details class="info-help"><summary aria-label="Ayuda sobre tasa de cambio">?</summary><span>La tasa actual se usa en operaciones nuevas. Cada operación conserva la tasa con la que fue registrada.</span></details>
 <label>Accesorios<input id="accesorios"></label>
-<label>Notas<textarea id="notas"></textarea></label><label>Fotos del equipo<input id="fotos" type="file" accept="image/*" multiple><small class="field-help">Hasta 10 fotos. Se guardan en un repositorio separado de la base de datos principal.</small></label><div id="photoPreview" class="photo-preview"></div>
+<label>Notas<textarea id="notas"></textarea></label><label>Fotos del equipo<input id="fotos" type="file" accept="image/*" multiple><details class="info-help"><summary aria-label="Ayuda sobre fotos">?</summary><span>Puedes adjuntar hasta 10 fotos. Se almacenan por separado de los datos del ticket.</span></details></label><div id="photoPreview" class="photo-preview"></div>
 <div class="actions"><button class="primary" type="submit">INGRESAR EQUIPO</button><button class="secondary" type="button" id="clearBtn">Limpiar</button></div>
 </form></div></section>
 
-<section id="syncReview" class="view"><div class="sectionhead"><div><h2>Revisión de sincronización</h2><p>Conflictos y cambios que requieren atención antes de aplicarse.</p></div><button class="secondary" type="button" data-view-target="inicio">Volver a Inicio</button></div>
+<section id="syncReview" class="view"><div class="sectionhead"><div><h2>Revisión de sincronización</h2><p>Revisa los cambios pendientes de sincronización.</p></div><button class="secondary" type="button" data-view-target="inicio">Volver a Inicio</button></div>
 <div class="card" id="syncReviewCard"><h3>Revisión de sincronización</h3><p class="muted">Aquí aparecen los cambios que requieren revisión.</p><div id="syncInboxReview" aria-live="polite"><p class="field-help">Todo al día.</p></div></div>
 </section>
 
 <section id="cola" class="view">
-<div class="sectionhead"><div><h2>Cola de trabajo</h2><p>Trabajo pendiente, congelado y listo para recoger.</p></div><div class="viewtoggle"><button id="queueMosaic" class="active">Mosaico</button><button id="queueList">Lista</button></div></div>
+<div class="sectionhead"><div><h2>Cola de trabajo</h2><p>Pendientes, congelados y listos para recoger.</p></div><div class="viewtoggle"><button id="queueMosaic" class="active">Mosaico</button><button id="queueList">Lista</button></div></div>
 <div id="queue"></div></section>
 
 <section id="historico" class="view">
-<div class="sectionhead"><div><h2>Histórico</h2><p>Todos los registros.</p></div><div class="actions"><button class="primary" id="exportBtn">Exportar a Excel</button><label class="sortlabel">Ordenar<select id="historySort"><option value="entrada_desc">Entrada ↓</option><option value="entrada_asc">Entrada ↑</option><option value="salida_desc">Salida ↓</option><option value="salida_asc">Salida ↑</option><option value="ticket_asc">Ticket ↑</option><option value="ticket_desc">Ticket ↓</option></select></label><div class="viewtoggle"><button id="historyMosaic" class="active">Mosaico</button><button id="historyList">Lista</button></div></div></div>
+<div class="sectionhead"><div><h2>Histórico</h2><p>Busca y consulta tickets anteriores.</p></div><div class="actions"><button class="primary" id="exportBtn">Exportar a Excel</button><label class="sortlabel">Ordenar<select id="historySort"><option value="entrada_desc">Entrada ↓</option><option value="entrada_asc">Entrada ↑</option><option value="salida_desc">Salida ↓</option><option value="salida_asc">Salida ↑</option><option value="ticket_asc">Ticket ↑</option><option value="ticket_desc">Ticket ↓</option></select></label><div class="viewtoggle"><button id="historyMosaic" class="active">Mosaico</button><button id="historyList">Lista</button></div></div></div>
 <div class="card searchbox"><div class="two"><input id="search" placeholder="Buscar por cualquier dato..."><button class="secondary" type="button" id="filterBtn">⚙ Filtros</button></div>
 <div id="filterPanel" class="filterpanel hidden"><div class="three"><label>Categoría<select id="filterCategoria"><option value="">Todas</option></select></label><label>Estado<select id="filterEstado"><option value="">Todos</option></select></label><label>Origen<select id="filterOrigen"><option value="">Todos</option><option>Particular</option><option>Colaborador</option><option>Negocio</option></select></label></div><div class="actions"><button class="secondary" type="button" id="clearFilters">Limpiar filtros</button></div></div></div>
 <div id="results"></div></section>
 
 <section id="estadisticas" class="view">
-<div class="sectionhead"><div><h2>Estadísticas</h2><p>Comparaciones operativas del taller. La economía se gestiona en su página especializada.</p></div><div class="statsfilters"><label class="statsfilterlabel">Período<select id="periodFilter" class="period"><option value="today">Hoy</option><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="month">Este mes</option><option value="prevmonth">Mes anterior</option><option value="all">Todo</option></select></label></div></div>
+<div class="sectionhead"><div><h2>Estadísticas</h2><p>Resumen de actividad y resultados del taller.</p></div><div class="statsfilters"><label class="statsfilterlabel">Período<select id="periodFilter" class="period"><option value="today">Hoy</option><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="month">Este mes</option><option value="prevmonth">Mes anterior</option><option value="all">Todo</option></select></label></div></div>
 <div id="statisticsBody"></div>
 </section>
 
@@ -128,5 +128,5 @@
 <script src="sync-core.js"></script>
 <script src="payments-core.js"></script>
 <script src="payments-ui.js"></script>
-<script src="app.js?v=148"></script>
+<script src="app.js?v=149"></script>
 </body></html>
