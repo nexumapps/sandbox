@@ -585,3 +585,5 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .info-help>summary::-webkit-details-marker{display:none}
 .info-help[open]>summary{color:var(--text);border-color:var(--accent)}
 .info-help>span{position:absolute;z-index:30;left:0;top:calc(100% + 6px);width:min(260px,75vw);padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);box-shadow:0 8px 24px #0003;font-size:12px;line-height:1.45}
+
+.economy-date-range{margin-top:10px}.economy-filter-grid{margin-top:10px}.economy-tools .field-help{margin:6px 0 0}
