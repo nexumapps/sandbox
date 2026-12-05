@@ -258,3 +258,33 @@ En Android, la nueva vista de Contabilidad mostraba pagos como tarjetas independ
 - Comprobar en Android si desaparecen las sincronizaciones repetidas y si los cambios locales siguen enviándose sin pérdida.
 - Continuar el inventario de textos explicativos en las demás pantallas y trasladar solo los realmente secundarios a «?».
 - No se modificó Main ni Supabase.
+
+
+## 14. Corrección del ciclo automático cada ~2 segundos — 2026-12-05 (V6.0.76beta)
+
+### Reporte de prueba del usuario
+- Tras instalar `6.0.75beta`, el indicador/proceso de sincronización seguía repitiéndose aproximadamente cada 2 segundos.
+
+### Segunda causa localizada
+- La consulta remota periódica está configurada cada 30 segundos; por sí sola no explica la repetición de 2 segundos.
+- `scheduleAutoPush()` establecía `autoPushRequested=true` incluso cuando no había operaciones pendientes.
+- Si el temporizador vencía mientras `window.NexumSyncBusy` estaba activo, retornaba conservando esa bandera.
+- El evento `nexum-sync-idle` volvía a programar el envío por la bandera conservada, aunque la bandeja estuviera vacía. El debounce de 1400 ms podía generar un ciclo repetitivo cercano a 1,4–2 s.
+
+### Corrección aplicada
+- `scheduleAutoPush()` ahora exige al menos una operación con `status === "pending"` antes de programar un envío.
+- Repite la comprobación inmediatamente antes de ejecutar `run()`.
+- Si no hay pendientes, cancela el temporizador y limpia `autoPushRequested`.
+- Si sí hay pendientes y otra sincronización está ocupada, conserva la solicitud para reintentarlo al terminar.
+- Se mantiene la recepción remota periódica cada 30 segundos y el envío automático de cambios reales.
+
+### Archivos/versiones
+- `app.js`: `6.0.76beta`, `app.js?v=147`.
+- `index.html`: versión visible `6.0.76beta`.
+- `sw.js`: caché `nexum-v157`.
+- `version.txt`, `CHANGELOG.md` y prueba de contrato actualizados.
+
+### Pendiente
+- Instalar y probar en Android que el ciclo repetitivo desapareció.
+- Comprobar envío automático con un cambio local real y recepción remota con otro dispositivo.
+- No se modificó Main ni Supabase.
