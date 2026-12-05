@@ -167,3 +167,43 @@ Funciones/zonas relevantes para continuar la revisión:
 ## 10. Cómo retomar en un chat nuevo
 
 Comenzar leyendo este archivo y `PAYMENTS_DESIGN.md`. Después comprobar la rama `main`, `version.txt`, el estado de los archivos y los últimos commits. Preguntar o confirmar qué tarea pendiente desea abordar el usuario. No repetir la implementación ya integrada ni asumir que las tareas de validación están completas.
+
+
+## 11. Auditoría integral de integración — 2026-12-05
+
+### Alcance revisado
+Se revisó la rama `main` de Sandbox y los puntos de integración del libro de pagos: `app.js`, `payments-core.js`, `payments-ui.js`, `index.html`, `styles.css`, `sw.js`, `version.txt`, `CHANGELOG.md` y las pruebas `tests/payments-core.test.cjs` y `tests/payment-ledger-contract.test.cjs`.
+
+Se inspeccionaron específicamente:
+- Carga de scripts y disponibilidad de `window.NexumPayments` antes de ejecutar `app.js`.
+- Modelo `paymentLedgerMode` / `pagos[]`, conversión CUP/USD, total pagado, saldo, corrección y anulación auditadas.
+- Alta de ticket con pago inicial, activación del historial en tickets antiguos, detalle de Histórico y acciones del diálogo.
+- Estados finales, validación de salida/técnico y transición entre `Pendiente de pago` y `Entregado / Conforme`.
+- Contabilidad unificada: pagos por fecha real, exclusión de anulados, enlaces al ticket y separación de movimientos ECN.
+- Cálculos de `ticketEconomy`, `economySummary`, `economyBalancePhysical` y margen.
+- Sincronización del payload del ticket, cola de operaciones, recepción remota, bandeja de revisión y combinación por `paymentId`.
+- Caché PWA y referencias de recursos.
+
+### Hallazgos y correcciones en V6.0.73beta
+1. **Protección del Precio final desde Economía:** `saveEconomyTicket()` permitía reducir el Precio final por debajo de los pagos confirmados, a diferencia de `saveEdit()`. Se añadió la misma protección basada en `NexumPayments.totalPaid()` antes de modificar el ticket.
+2. **Estadísticas:** el gráfico «Estados finales comparados» no incluía la categoría `Pendiente de pago`. Se añadió una fila específica y su tono naranja. Se mantiene como estado operativamente cerrado, no como equipo activo.
+3. **CSS del panel de pagos:** se verificó que `--soft` sí está definida en los temas claro y oscuro (y en el tema oscuro del sistema); no requería corrección.
+4. Se actualizó `APP_VERSION`, título/versión visible, `version.txt`, referencia de `app.js` a `v=144`, caché del service worker a `nexum-v154` y `CHANGELOG.md`.
+5. Se ampliaron las aserciones de `tests/payment-ledger-contract.test.cjs` para cubrir las dos correcciones.
+
+### Resultado y límites de la auditoría
+- Se completó una revisión estática de los módulos y de los principales puntos de llamada/dependencia relacionados con pagos y economía.
+- No se modificó el esquema ni los datos de Supabase durante esta auditoría.
+- No se modificó `nexumapps/nexumapps.github.io` (Main).
+- Las pruebas previas de lógica/contrato ya estaban registradas como satisfactorias para V6.0.72beta. Las nuevas aserciones y los cambios de V6.0.73beta **no se han ejecutado en un navegador/Node en esta sesión**; deben considerarse pendientes de ejecución.
+- No se ha realizado prueba visual, prueba Android ni sincronización real entre dos dispositivos. El usuario realizará ahora la comprobación visual en Sandbox.
+
+### Comprobación visual solicitada al usuario
+1. Abrir Sandbox y confirmar que muestra `V6.0.73beta`.
+2. Revisar Histórico: detalle del ticket, historial de pagos, total pagado, saldo, auditoría y acciones.
+3. Revisar Contabilidad: pagos históricos por fecha, pagos anulados visibles pero excluidos de ingresos y movimientos ECN independientes.
+4. Revisar Estadísticas: «Pendientes de pago» aparece en «Estados finales comparados» y no se suma a equipos activos.
+5. Revisar el diálogo de Economía: intentar bajar el Precio final por debajo de lo ya cobrado; debe impedir guardar y conservar los datos originales.
+6. Probar la presentación en pantalla móvil y, si es posible, tema claro y oscuro.
+
+No activar sincronización productiva adicional ni modificar Main hasta que el usuario comunique el resultado de esta comprobación y se evalúe la compatibilidad entre versiones.
