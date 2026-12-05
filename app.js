@@ -872,7 +872,18 @@ const KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6
   if(!rows.length)return '<p class="field-help">No se detectan diferencias de campos visibles.</p>';
   return '<div class="sync-diff"><div class="sync-diff-head"><b>Campo</b><b>Este dispositivo</b><b>Nube</b></div>'+rows.map(k=>'<div class="sync-diff-row"><b>'+esc(pretty(k))+'</b><span>'+esc(a[k]===undefined?'—':typeof a[k]==="object"?JSON.stringify(a[k]):String(a[k]))+'</span><span>'+esc(b[k]===undefined?'—':typeof b[k]==="object"?JSON.stringify(b[k]):String(b[k]))+'</span></div>').join("")+'</div>';
  }
- function renderInbox(){
+ function mergeTicketPaymentConflict(localRecord,remoteRecord,entityId,remoteVersion,legacyId){
+ const result=window.NexumPayments.mergeTicketLedgers(localRecord,remoteRecord);
+ if(!result.ok)throw Error(result.reason||"No se pueden combinar los historiales.");
+ const current=data.find(x=>x.syncId===entityId);if(!current)throw Error("No se encontró el ticket local completo.");
+ Object.assign(current,result.ticket,{syncId:String(entityId),remoteVersion:Number(remoteVersion||0),syncStatus:"pending"});
+ suppressSyncDiff=true;try{save()}finally{suppressSyncDiff=false;}
+ const q=readOutbox().filter(op=>!(op.entityType==="ticket"&&op.entityId===String(entityId)&&["pending","sending","conflict"].includes(op.status)));
+ const payload=syncPayload(current);
+ q.push(core.makeOperation({entityType:"ticket",record:current,action:"upsert",baseVersion:Number(remoteVersion||0),payload,legacyId:legacyId||current.ticketId||null}));
+ writeOutbox(q);return result;
+}
+function renderInbox(){
   const host=$("syncInboxReview");if(!host)return;
   // V56: un conflicto ya resuelto puede dejar su aviso antiguo en la bandeja.
   // Solo se archiva automáticamente si no hay operaciones pendientes y la versión local
@@ -894,16 +905,18 @@ const KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6
   if(!inbox.length&&!conflicts.length){host.innerHTML='<p class="field-help">No hay cambios remotos pendientes de revisión.</p>';return;}
   const conflictHtml=conflicts.map(op=>{
    const remote=op.remoteConflict||{},local=op.payload||{},remotePayload=remote.payload||{};
-   return '<article class="sync-inbox-item sync-inbox-conflict"><h4>Conflicto · '+esc(op.entityType)+' · '+esc(op.legacyId||op.entityId)+'</h4><p>Versión local: '+esc(op.baseVersion??"desconocida")+' · Versión remota: '+esc(remote.version??"desconocida")+'</p>'+diffRows(local,remotePayload)+'<div class="actions"><button type="button" class="secondary" data-sync-conflict="remote" data-operation="'+escAttr(op.operationId)+'">Conservar versión remota</button><button type="button" class="primary" data-sync-conflict="local" data-operation="'+escAttr(op.operationId)+'">Conservar versión local</button></div></article>';
+   const mergePossible=op.entityType==="ticket"&&window.NexumPayments.mergeTicketLedgers(local,remotePayload).ok;
+   return '<article class="sync-inbox-item sync-inbox-conflict"><h4>Conflicto · '+esc(op.entityType)+' · '+esc(op.legacyId||op.entityId)+'</h4><p>Versión local: '+esc(op.baseVersion??"desconocida")+' · Versión remota: '+esc(remote.version??"desconocida")+'</p>'+diffRows(local,remotePayload)+'<div class="actions"><button type="button" class="secondary" data-sync-conflict="remote" data-operation="'+escAttr(op.operationId)+'">Conservar versión remota</button><button type="button" class="primary" data-sync-conflict="local" data-operation="'+escAttr(op.operationId)+'">Conservar versión local</button>'+(mergePossible?'<button type="button" class="secondary" data-sync-conflict="merge-payments" data-operation="'+escAttr(op.operationId)+'">Combinar pagos</button>':"")+'</div></article>';
   }).join("");
   const inboxHtml=inbox.map(ch=>{
    const conflict=!!ch.needsReview,label=ch.action==="delete"||ch.record?.deleted_at?"Borrado remoto":"Cambio remoto";
    const remote=ch.record?.payload||{},local=localSyncRecord(ch);
+   const mergePossible=conflict&&ch.entity_type==="ticket"&&local&&window.NexumPayments.mergeTicketLedgers(local,remote).ok;
    const summary=remote.ticketId||remote.id||remote.equipoId||remote.settingKey||ch.record?.legacy_id||ch.entity_id;
    const pending=readOutbox().some(op=>(op.entityType===ch.entity_type&&op.entityId===ch.entity_id||(ch.entity_type==="settings"&&remote.settingKey==="exchange_rate"&&op.entityType==="settings"&&op.legacyId==="exchange_rate"))&&["pending","sending","conflict"].includes(op.status));
    const isRate=ch.entity_type==="settings"&&remote.settingKey==="exchange_rate";
    const rateDiff=isRate?'<div class="sync-rate-compare"><div><small>Este dispositivo</small><strong>'+esc(local?.rate??currentRate()??"No definida")+' CUP/USD</strong></div><div><small>Nube (versión '+esc(ch.version??ch.record?.version??"?")+')</small><strong>'+esc(remote.rate??"No definida")+' CUP/USD</strong></div></div>':diffRows(local,remote);
-   const decision=conflict?'<div class="actions"><button type="button" class="secondary" data-sync-inbox-remote="'+escAttr(ch.cursor)+'">Usar versión remota</button><button type="button" class="primary" data-sync-inbox-local="'+escAttr(ch.cursor)+'">Conservar versión local</button></div>':'<div class="actions"><button type="button" class="primary" data-sync-inbox-apply="'+escAttr(ch.cursor)+'">Aplicar cambio remoto</button><button type="button" class="secondary" data-sync-inbox-dismiss="'+escAttr(ch.cursor)+'">Archivar aviso</button></div>';
+   const decision=conflict?'<div class="actions"><button type="button" class="secondary" data-sync-inbox-remote="'+escAttr(ch.cursor)+'">Usar versión remota</button><button type="button" class="primary" data-sync-inbox-local="'+escAttr(ch.cursor)+'">Conservar versión local</button>'+(mergePossible?'<button type="button" class="secondary" data-sync-inbox-merge="'+escAttr(ch.cursor)+'">Combinar pagos</button>':"")+'</div>':'<div class="actions"><button type="button" class="primary" data-sync-inbox-apply="'+escAttr(ch.cursor)+'">Aplicar cambio remoto</button><button type="button" class="secondary" data-sync-inbox-dismiss="'+escAttr(ch.cursor)+'">Archivar aviso</button></div>';
    return '<article class="sync-inbox-item '+(conflict?"sync-inbox-conflict":"")+'"><h4>'+label+' · '+esc(ch.entity_type)+' · '+esc(summary)+'</h4><p>Versión '+esc(ch.version??ch.record?.version??"?")+' · Cursor '+esc(ch.cursor??"?")+(pending?" · Tiene cambios locales pendientes":"")+'</p>'+(conflict?'<p class="field-help">Compara ambas versiones antes de decidir. No se modifica nada hasta que elijas.</p>':"")+rateDiff+decision+'</article>';
   }).join("");
   host.innerHTML=conflictHtml+inboxHtml;
@@ -926,10 +939,14 @@ const KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6
  }
  const inboxHost=$("syncInboxReview");if(inboxHost)inboxHost.addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;
-  const cursor=b.dataset.syncInboxApply??b.dataset.syncInboxDismiss??b.dataset.syncInboxRemote??b.dataset.syncInboxLocal;
+  const cursor=b.dataset.syncInboxApply??b.dataset.syncInboxDismiss??b.dataset.syncInboxRemote??b.dataset.syncInboxLocal??b.dataset.syncInboxMerge;
   if(cursor!==undefined){
    const inbox=readInbox(),idx=inbox.findIndex(ch=>String(ch.cursor)===String(cursor));if(idx<0)return;const ch=inbox[idx];
    const remotePayload=ch.record?.payload||{};const isSharedRate=ch.entity_type==="settings"&&remotePayload.settingKey==="exchange_rate";const sameEntity=op=>op.entityType===ch.entity_type&&op.entityId===ch.entity_id;const pendingOps=readOutbox().filter(op=>(sameEntity(op)||(isSharedRate&&op.entityType==="settings"&&op.legacyId==="exchange_rate"))&&["pending","sending","conflict"].includes(op.status));
+   if(b.dataset.syncInboxMerge!==undefined){
+    if(!confirm("Se combinarán los pagos distintos de ambos dispositivos y se conservará el resto del ticket porque no presenta diferencias. ¿Continuar?"))return;
+    try{const localRecord=localSyncRecord(ch);const remoteVersion=Number(ch.version??ch.record?.version??0);mergeTicketPaymentConflict(localRecord,remotePayload,ch.entity_id,remoteVersion,localRecord?.ticketId||remote.ticketId);writeInbox(inbox.filter(x=>String(x.cursor)!==String(cursor)));renderInbox();status("Combinando pagos","Se publicará el historial combinado.");await run();}catch(err){alert(err.message||"No se pudieron combinar los pagos.");}return;
+   }
    if(b.dataset.syncInboxRemote!==undefined){
     if(!confirm("Se descartarán únicamente las operaciones locales pendientes de esta entidad y se aplicará la versión remota. Los demás registros no cambiarán. ¿Continuar?"))return;
     try{const action=ch.action==="delete"||ch.record?.deleted_at?"delete":"upsert";applyRemoteSnapshot(ch.entity_type,ch.entity_id,action,ch.record?.payload,ch.version??ch.record?.version);let q=readOutbox().filter(op=>!(op.entityType===ch.entity_type&&op.entityId===ch.entity_id||(isSharedRate&&op.entityType==="settings"&&op.legacyId==="exchange_rate")));writeOutbox(q);writeInbox(inbox.filter(x=>String(x.cursor)!==String(cursor)));renderInbox();renderAll();status("Conflicto resuelto","Se conservó la versión remota comparada.");}catch(err){alert(err.message||"No se pudo aplicar la versión remota.");}return;
@@ -964,6 +981,10 @@ const KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6
   }
   const mode=b.dataset.syncConflict,operationId=b.dataset.operation;if(!mode||!operationId)return;
   let q=readOutbox(),op=q.find(x=>x.operationId===operationId&&x.status==="conflict");if(!op)return;const remote=op.remoteConflict||{};
+  if(mode==="merge-payments"){
+   if(!confirm("Se combinarán los pagos distintos de ambas versiones del ticket y se conservarán los demás datos, que deben coincidir. ¿Continuar?"))return;
+   try{mergeTicketPaymentConflict(op.payload,remote.payload,op.entityId,remote.version,op.legacyId);status("Combinando pagos","Se publicará el historial combinado.");renderInbox();await run();}catch(err){alert(err.message||"No se pudieron combinar los pagos.");}return;
+  }
   if(mode==="remote"){if(!confirm("Se descartarán las operaciones locales pendientes de esta entidad y se aplicará la versión remota. ¿Continuar?"))return;try{applyRemoteSnapshot(op.entityType,op.entityId,remote.deleted_at?"delete":"upsert",remote.payload,remote.version);q=q.filter(x=>!(x.entityType===op.entityType&&x.entityId===op.entityId));writeOutbox(q);status("Conflicto resuelto","Se conservó la versión remota.");renderInbox();renderAll();}catch(err){alert(err.message||"No se pudo aplicar la versión remota.");}}
   else{
    if(!confirm("Se conservará la versión local y se intentará publicar ahora, usando la versión remota como base. ¿Continuar?"))return;
