@@ -39,7 +39,7 @@ function openPaymentSetupDialog(x){
  "<label>Notas<textarea id='pay_notas' rows='2'>Saldo recibido antes de activar el historial</textarea></label><p id='pay_conversion' class='field-help'>Si el importe es cero, el historial se activa sin registrar un cobro.</p>"+
  "<div class='actions'><button class='primary' onclick=\"activateTicketPaymentHistory('"+escAttr(x.ticketId)+"')\">Activar historial</button><button class='secondary' onclick=\"closeTicketPayment('"+escAttr(x.ticketId)+"')\">Cancelar</button></div>";
  $("paymentDialog").showModal();
- const update=()=>{const amount=Number($("pay_cantidad").value||0),curr=$("pay_moneda").value,rate=curr==="USD"?1:Number($("pay_tasa").value||0);$("pay_tasa").disabled=curr==="USD";try{const equivalent=window.NexumPayments.convert(amount,curr,rate,x.moneda||"CUP",x.tasa||1);$("pay_conversion").textContent="Equivalente para la deuda: "+equivalent.toFixed(2)+" "+(x.moneda||"CUP")}catch(e){$("pay_conversion").textContent=e.message}};
+ const update=()=>{const amount=Number($("pay_cantidad").value||0),curr=$("pay_moneda").value,rate=curr==="USD"?1:Number($("pay_tasa").value||0);$("pay_tasa").disabled=curr==="USD";try{const equivalent=window.NexumPayments.convert(amount,curr,rate,x.moneda||"CUP",x.tasa||rememberedRate());$("pay_conversion").textContent="Equivalente para la deuda: "+equivalent.toFixed(2)+" "+(x.moneda||"CUP")}catch(e){$("pay_conversion").textContent=e.message}};
  ["pay_cantidad","pay_moneda","pay_tasa"].forEach(id=>$(id).addEventListener("input",update));$("pay_moneda").addEventListener("change",update);update();
 }
 function closeTicketPayment(ticketId){$("paymentDialog").close();examine(ticketId)}
@@ -50,13 +50,13 @@ function updateTicketPaymentStatus(x){
 }
 function activateTicketPaymentHistory(ticketId){
  const x=data.find(a=>a.ticketId===ticketId);if(!x)return;
- const amount=Number($("pay_cantidad").value||0),curr=$("pay_moneda").value,rate=curr==="USD"?1:Number($("pay_tasa").value||0),price=Number(x.precio||0);
+ const amount=Number($("pay_cantidad").value||0),curr=$("pay_moneda").value,rate=curr==="USD"?1:Number($("pay_tasa").value||0),price=Number(x.precio||0),targetRate=x.moneda==="USD"?1:(Number(x.tasa)>0?Number(x.tasa):rememberedRate());
  if(!Number.isFinite(amount)||amount<0){alert("El importe histórico no puede ser negativo.");return}
  if(amount>0&&!(price>0)){alert("Este ticket necesita un Precio final antes de registrar pagos.");return}
  if(curr==="CUP"&&!(rate>0)){alert("Indica una tasa CUP/USD válida.");return}
- let equivalent=0;try{equivalent=window.NexumPayments.convert(amount,curr,rate,x.moneda||"CUP",x.tasa||1)}catch(err){alert(err.message);return}
+ let equivalent=0;try{equivalent=window.NexumPayments.convert(amount,curr,rate,x.moneda||"CUP",targetRate)}catch(err){alert(err.message);return}
  if(equivalent>price+0.005){alert("El importe histórico supera el Precio final. No se activó el historial.");return}
- x.paymentLedgerMode="tracked";x.pagos=[];
+ if(x.moneda!=="USD"&&!(Number(x.tasa)>0))x.tasa=targetRate;x.paymentLedgerMode="tracked";x.pagos=[];
  if(amount>0)x.pagos.push(window.NexumPayments.createPayment({paymentId:crypto.randomUUID(),fecha:$("pay_fecha").value||today(),cantidad:amount,moneda:curr,tasa:rate,notas:$("pay_notas").value,origen:"saldo_inicial"}));
  updateTicketPaymentStatus(x);
  if(price>0&&x.estado==="Entregado / Conforme"&&window.NexumPayments.outstanding(x)>0)x.estado="Pendiente de pago";
