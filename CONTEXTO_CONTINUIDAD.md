@@ -288,3 +288,27 @@ En Android, la nueva vista de Contabilidad mostraba pagos como tarjetas independ
 - Instalar y probar en Android que el ciclo repetitivo desapareció.
 - Comprobar envío automático con un cambio local real y recepción remota con otro dispositivo.
 - No se modificó Main ni Supabase.
+
+
+## 15. Filtros de Contabilidad — 2026-12-05 (V6.0.77beta)
+
+### Cambios aplicados en Sandbox
+- Período personalizado con fechas «Desde» y «Hasta», ambas inclusivas.
+- Filtro de moneda: todas, CUP o USD. En tickets con libro de pagos, se consideran las monedas de cada pago del período.
+- Filtro de tipo: todos, tickets/pagos o movimientos ECN.
+- Los filtros de fecha delimitan también los indicadores económicos y los totales de entradas/salidas ECN. Los filtros de moneda y tipo se aplican a la lista, no alteran los indicadores generales.
+- Se conserva la tarjeta agrupada por ticket, el botón «Examinar» y el historial íntegro de pagos.
+- Se valida que la fecha inicial no sea posterior a la final y se incorpora «Limpiar filtros».
+
+### Archivos y versión
+- `app.js`: filtros y versión interna 6.0.77beta.
+- `index.html`: versión visible, `styles.css?v=118`, `app.js?v=148`.
+- `styles.css`: ajustes de separación de controles.
+- `sw.js`: caché `nexum-v158`.
+- `version.txt`: 6.0.77beta.
+
+### Validación pendiente
+- Ejecutar pruebas automatizadas y revisión sintáctica.
+- Probar en Android fechas personalizadas, límites inclusivos, filtros CUP/USD, tickets con pagos en monedas distintas, movimientos ECN y combinación de filtros.
+- Confirmar que los indicadores cambian con el período, pero no con moneda/tipo, según el alcance descrito.
+- No se modificó Main ni Supabase.
