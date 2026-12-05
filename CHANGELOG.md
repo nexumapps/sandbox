@@ -1,3 +1,10 @@
+## V6.0.76beta — detener el bucle de autoenvío sin operaciones pendientes
+- Causa localizada: el listener `nexum-sync-idle` reintentaba `scheduleAutoPush()` si `autoPushRequested` seguía activo, incluso cuando la bandeja ya estaba vacía. Al reintentarse cada 1,4 s, podía crear un ciclo continuo.
+- `scheduleAutoPush()` ahora comprueba que exista al menos una operación `pending` antes de marcar o reprogramar un envío; vuelve a comprobarlo justo antes de iniciar `run()`.
+- Si hay operaciones pendientes pero otra sincronización está ocupada, conserva la solicitud y el evento `nexum-sync-idle` la reintenta al terminar.
+- Mantiene la consulta de novedades cada 30 s y la sincronización automática real de cambios locales.
+- Solo Sandbox; no se modificó Main ni Supabase.
+
 ## V6.0.75beta — evitar sincronizaciones automáticas duplicadas y simplificar ayudas
 - `run()` adquiere el bloqueo single-flight antes de refrescar la sesión, evitando ejecuciones paralelas por eventos simultáneos.
 - Los cambios locales que llegan durante una sincronización se agrupan y se envían al terminar.
