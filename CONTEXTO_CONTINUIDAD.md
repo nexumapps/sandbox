@@ -1,0 +1,169 @@
+# CONTEXTO DE CONTINUIDAD — NEXUM
+**Última actualización:** 2026-12-05  
+**Repositorio:** `nexumapps/sandbox`  
+**Rama:** `main`  
+**Versión registrada en el código:** `6.0.72beta`
+
+> Este documento sirve para retomar el trabajo en otro chat o sesión. Antes de modificar código o datos, comprobar el estado real del repositorio y contrastarlo con este registro. Las tareas marcadas como pendientes no deben darse por realizadas.
+
+## 1. Reglas de trabajo y límites
+
+1. Desarrollar y probar primero en **Sandbox**. No modificar `nexumapps/nexumapps.github.io` (NEXUM ONE Main) sin autorización expresa.
+2. Mantener los cambios pequeños, reversibles y documentados. Evitar refactorizaciones ajenas a la tarea.
+3. No modificar el esquema ni los datos de Supabase sin presentar antes el impacto concreto y obtener autorización expresa.
+4. La versión Sandbox y NEXUM ONE Main utilizan actualmente el mismo proyecto/datos de Supabase. Por tanto, que el código esté solo en Sandbox **no significa que los datos estén aislados**.
+5. La versión antigua de Main no reconoce el estado `Pendiente de pago`. No sincronizar registros reales con ese estado al proyecto compartido mientras Main no haya sido actualizado y validado.
+6. Comunicar con claridad qué se cambió, qué se probó y qué no se pudo probar. No afirmar que GitHub Pages está desplegado o que una prueba visual pasó sin verificarlo.
+
+## 2. Estado actual
+
+- PR #2 (`feature/historial-pagos-tickets`) fue integrado mediante squash en `main`.
+- Versión: `6.0.72beta`.
+- `version.txt`, `APP_VERSION` en `app.js` y título de `index.html` quedaron en `6.0.72beta`.
+- Service worker: caché `nexum-v153`.
+- Después de integrar el PR se hizo una corrección CSS en `styles.css`: el panel de saldo de pagos utiliza `var(--bg)` en lugar del token inexistente `var(--soft)`. No se afirma que el token `--soft` haya sido eliminado de todo el CSS.
+- NEXUM ONE Main no fue modificado.
+- No se modificó el esquema ni los datos de Supabase.
+- El despliegue efectivo de GitHub Pages no fue comprobado.
+- No se realizó todavía una prueba visual completa en navegador o Android.
+
+## 3. Cambios implementados: registro de pagos por ticket
+
+### Archivos principales
+- `payments-core.js`: lógica pura del libro de pagos.
+- `payments-ui.js`: interfaz y acciones de pagos.
+- `index.html`: carga de los módulos antes de `app.js`, diálogo de pagos y campo de pago inicial.
+- `styles.css`: estilos de historial, filas, diálogo y estado pendiente de pago.
+- `sw.js`: inclusión de los nuevos archivos y actualización de caché/recursos.
+- `app.js`: integración con tickets, detalle, contabilidad, filtros, sincronización y cálculos.
+- `CHANGELOG.md`: registro de versión.
+- `PAYMENTS_DESIGN.md`: documento de diseño.
+- Pruebas: `tests/payments-core.test.cjs` y `tests/payment-ledger-contract.test.cjs`.
+
+### Modelo de datos
+Los pagos se guardan dentro del propio ticket; no son movimientos ECN ni una nueva entidad de Supabase.
+
+Campos del ticket:
+- `paymentLedgerMode: "tracked"`
+- `pagos[]`
+
+Cada pago conserva, entre otros datos:
+- `paymentId` único
+- `fecha`, `cantidad`, `moneda`, `tasa`
+- `estado`: `confirmado` o `anulado`
+- `notas`, `origen`, fechas de creación/actualización
+- `historial` de auditoría
+
+El historial se incluye en el payload del ticket y en las copias JSON existentes. No se creó una entidad independiente ni se cambió el esquema de Supabase.
+
+### Reglas funcionales implementadas
+- En un ticket nuevo se puede introducir un pago inicial opcional.
+- El pago inicial debe ser positivo para registrarse y no puede superar el Precio Final.
+- El Precio Final representa el importe total acordado y **no se modifica** al registrar abonos.
+- Total Pagado es la suma de pagos confirmados; el saldo es Precio Final menos lo recibido.
+- Se pueden corregir o anular pagos; ambas acciones dejan auditoría. No se borran pagos físicamente.
+- Los pagos anulados siguen visibles, pero no cuentan como ingreso.
+- No se permite registrar un importe superior al saldo pendiente.
+- No se permite eliminar un ticket que tenga registros de pago, incluso si están anulados. La protección también se aplica a eliminaciones remotas.
+- La confirmación de restablecimiento total informa del número de operaciones de pago asociadas antes de eliminar los datos.
+- El historial de pagos se muestra en el detalle del ticket en cualquier estado.
+- Los tickets antiguos sin seguimiento no reciben pagos supuestos: se informa que su historial previo no fue registrado y se permite activar el seguimiento indicando explícitamente importe recibido y fecha.
+- Al activar seguimiento en un ticket antiguo, el usuario debe introducir el importe histórico realmente cobrado. Si se introduce cero, el ingreso heredado deja de contabilizarse y el ticket pasa a considerarse no cobrado. **No introducir cero salvo que sea correcto.**
+- Si un ticket antiguo no tiene tasa CUP, la activación utiliza `rememberedRate()` y la guarda en el ticket.
+- Los pagos nuevos se pueden registrar en cualquier ticket con seguimiento activo y saldo positivo, sin depender del estado del ticket.
+- Al completar el saldo de un ticket `Pendiente de pago`, el estado pasa a `Entregado / Conforme`.
+- Si corregir o anular un pago vuelve a abrir una deuda, el ticket puede volver a `Pendiente de pago`.
+- La reentrada por garantía está disponible también desde `Pendiente de pago`.
+
+### Estado operativo y financiero
+- `Pendiente de pago` significa que el equipo salió del taller, pero queda una deuda o un pago parcial.
+- Es un estado operativamente cerrado, pero financieramente no liquidado.
+- Para establecer un estado final siguen aplicándose las validaciones existentes de técnico y fecha de salida, además del Precio Final positivo para el estado pendiente.
+- Si se intenta dejar como entregado un ticket con precio positivo y pago parcial o cero, la lógica lo encamina a `Pendiente de pago`.
+
+## 4. Contabilidad
+
+- Los tickets con seguimiento activo generan una fila por cada pago, usando la fecha real del cobro.
+- Cada fila enlaza con el ticket original en Histórico.
+- Los pagos anulados son visibles, pero excluidos de los ingresos y sus totales.
+- Los tickets antiguos sin seguimiento conservan su fila heredada hasta que el usuario active el seguimiento.
+- Los movimientos ECN manuales continúan independientes. No se generan movimientos ECN por pagos de tickets.
+- Los ingresos se calculan a partir de cobros confirmados más los ingresos heredados de tickets aún no convertidos al seguimiento.
+- `economyUnified()` aplana los pagos para presentarlos en Contabilidad.
+- `ticketEconomy()` usa el importe realmente cobrado para ingresos de tickets con seguimiento, pero conserva el Precio Final para cálculos de importe bruto/margen esperado.
+- `economyBalancePhysical()` distribuye proporcionalmente la asignación de devoluciones según lo cobrado.
+- La tarjeta «Margen» ahora muestra `ticketMargin`, corrigiendo el uso anterior de `s.emIn`.
+- Los filtros contables conservan la lógica acordada: OR dentro de cada grupo de selección y AND entre grupos. El botón para limpiar filtros debe permanecer visible fuera del panel plegable.
+
+## 5. Sincronización y conflictos
+
+- Los pagos viajan dentro del payload de la entidad existente `ticket`; no hay una entidad nueva.
+- La sincronización existente conserva los campos adicionales del ticket.
+- Si dos dispositivos agregan pagos diferentes al mismo ticket y todos los demás campos del ticket coinciden, la interfaz de conflicto puede ofrecer «Combinar pagos» cuando los `paymentId` sean distintos.
+- Si ambos dispositivos modificaron el mismo pago, o cambiaron otros campos del ticket, no se hace combinación automática; se conserva la resolución manual local/remota.
+- `mergeTicketPaymentConflict()` actualiza el ticket local y encola la operación combinada contra la versión remota.
+- **Riesgo de compatibilidad:** Main antiguo no entiende `Pendiente de pago`. Como Main y Sandbox comparten Supabase, no utilizar sincronización real con tickets nuevos en ese estado hasta actualizar y validar Main o disponer de un entorno de datos aislado.
+
+## 6. Validaciones realizadas
+
+Se ejecutó en esta sesión:
+- Comprobación sintáctica de `app.js`, `payments-core.js` y `payments-ui.js`.
+- Pruebas de lógica y contrato/integración mediante un entorno JS con `require`/lecturas de archivos simuladas; las aserciones pasaron.
+- Los archivos de prueba también están en el repositorio para ejecución normal:
+  ```bash
+  node tests/payments-core.test.cjs
+  node tests/payment-ledger-contract.test.cjs
+  ```
+
+No se realizó:
+- Prueba visual completa en navegador ni en Android.
+- Prueba real de sincronización entre dos dispositivos.
+- Validación de despliegue de GitHub Pages.
+- Prueba con datos productivos ni migración masiva de tickets históricos.
+
+## 7. Tareas pendientes — orden recomendado
+
+### Prioridad 1: validar Sandbox sin riesgo para los datos reales
+1. Confirmar el estado del despliegue de GitHub Pages para `nexumapps/sandbox` y verificar que la aplicación sirve `6.0.72beta`.
+2. Ejecutar la aplicación en navegador y en Android: alta de ticket, detalle, diálogo de pago, corrección, anulación, filtros contables y navegación al Histórico.
+3. Probar el flujo contable con datos de prueba aislados: por ejemplo, Precio Final 1000, cobro inicial 100, segundo cobro 500 y pago final 400. Verificar fechas, saldo, estado y totales.
+4. Probar ticket antiguo sin seguimiento: activar con importe histórico real y fecha correcta; verificar que el ingreso heredado no se duplique ni desaparezca incorrectamente.
+5. Verificar la exportación e importación de una copia JSON con pagos e historial de auditoría.
+6. Probar conflictos de sincronización en entorno aislado: pagos distintos, mismo pago editado en dos dispositivos y cambios concurrentes en otros campos. No usar datos compartidos reales para esta prueba.
+
+### Prioridad 2: compatibilidad de Main y datos compartidos
+7. Diseñar la actualización correspondiente de NEXUM ONE Main para que reconozca `Pendiente de pago`, el libro de pagos, la contabilidad por cobro y las reglas de sincronización.
+8. Antes de desplegar Main, comprobar compatibilidad de versiones y hacer un plan de reversión.
+9. No activar el uso productivo sincronizado de pagos/estado nuevo hasta que ambas versiones sean compatibles o exista separación efectiva de datos.
+
+### Prioridad 3: revisión funcional y documental
+10. Revisar con pruebas reales los cálculos de margen, devoluciones y conversión de monedas/tasas por pago.
+11. Revisar accesibilidad y presentación en pantallas móviles, especialmente el diálogo y las filas de historial.
+12. Mantener este documento actualizado después de cada cambio importante: versión, commit/PR, archivos modificados, pruebas, riesgos y tareas pendientes.
+
+## 8. Decisiones de negocio que no deben cambiarse accidentalmente
+
+- Precio Final = total acordado por el trabajo original.
+- Total Pagado = suma acumulada realmente recibida.
+- Los abonos no modifican Precio Final.
+- No contar Precio Final repetidamente como ingreso: los ingresos se reconocen por cada cobro y su fecha.
+- Anular un cobro no lo convierte en ingreso.
+- Los tickets históricos sin precio no se consideran automáticamente deudores ni pagados: pueden corresponder a garantías, favores o trabajos sin cargo.
+- Los tickets con pagos conservan su historial; no se eliminan permanentemente.
+- Los pagos de tickets no generan movimientos ECN independientes.
+- Los movimientos ECN manuales siguen siendo una categoría separada.
+- El historial de pagos debe poder consultarse en todos los estados del ticket.
+
+## 9. Puntos de entrada útiles del código
+
+Funciones/zonas relevantes para continuar la revisión:
+- `economySummary()`, `economyInPeriod()`, `economyUnified()`, `renderEconomy()`
+- `ticketEconomy()`, `economyBalancePhysical()`
+- `openEconomyTicket()`, `saveEconomyTicket()`
+- `examine(ticketId)` — abre el detalle del ticket en Histórico
+- `save()`, `queueChangedRecords()` — guardado y cola de sincronización
+- `mergeTicketPaymentConflict()` — combinación de conflictos de pagos
+
+## 10. Cómo retomar en un chat nuevo
+
+Comenzar leyendo este archivo y `PAYMENTS_DESIGN.md`. Después comprobar la rama `main`, `version.txt`, el estado de los archivos y los últimos commits. Preguntar o confirmar qué tarea pendiente desea abordar el usuario. No repetir la implementación ya integrada ni asumir que las tareas de validación están completas.
