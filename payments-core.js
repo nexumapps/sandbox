@@ -53,6 +53,36 @@
       nuevo:{fecha:next.fecha,cantidad:next.cantidad,moneda:next.moneda,tasa:next.tasa,notas:next.notas}}];
     payments[index]=next; ticket.pagos=payments; return next;
   }
+  function stable(value) {
+    if (Array.isArray(value)) return value.map(stable);
+    if (value && typeof value === "object") return Object.keys(value).sort().reduce((out,k)=>(out[k]=stable(value[k]),out),{});
+    return value;
+  }
+  function mergeTicketLedgers(localTicket, remoteTicket) {
+    if (!localTicket || !remoteTicket || !(Array.isArray(localTicket.pagos)||localTicket.paymentLedgerMode==="tracked") ||
+        !(Array.isArray(remoteTicket.pagos)||remoteTicket.paymentLedgerMode==="tracked")) {
+      return {ok:false,reason:"Ambas versiones deben tener el historial de pagos activado."};
+    }
+    const strip = record => {
+      const out={...record};
+      ["pagos","paymentLedgerMode","syncId","remoteVersion","syncStatus","entityType"].forEach(k=>delete out[k]);
+      return out;
+    };
+    if (JSON.stringify(stable(strip(localTicket))) !== JSON.stringify(stable(strip(remoteTicket)))) {
+      return {ok:false,reason:"También cambiaron otros datos del ticket. No es seguro combinar solo los pagos."};
+    }
+    const byId=new Map();
+    for (const payment of [...(localTicket.pagos||[]),...(remoteTicket.pagos||[])]) {
+      if (!payment || !payment.paymentId) return {ok:false,reason:"Hay un pago sin identificador único."};
+      const previous=byId.get(payment.paymentId);
+      if (previous && JSON.stringify(stable(previous)) !== JSON.stringify(stable(payment))) {
+        return {ok:false,reason:"El mismo pago fue corregido de forma distinta en ambos dispositivos."};
+      }
+      if (!previous) byId.set(payment.paymentId,payment);
+    }
+    const pagos=[...byId.values()].sort((a,b)=>String(a.fecha||"").localeCompare(String(b.fecha||""))||String(a.paymentId).localeCompare(String(b.paymentId)));
+    return {ok:true,ticket:{...localTicket,paymentLedgerMode:"tracked",pagos},mergedPayments:pagos.length};
+  }
   function annulPayment(ticket, paymentId, reason, now = new Date().toISOString()) {
     const payment=(Array.isArray(ticket?.pagos)?ticket.pagos:[]).find(p=>p.paymentId===paymentId);
     if(!payment)throw new Error("No se encontró el pago que deseas anular.");
@@ -61,5 +91,5 @@
     if(!Array.isArray(payment.historial))payment.historial=[];
     payment.historial.push({accion:"anulado",fecha:now,motivo:payment.motivoAnulacion});return payment;
   }
-  return {round,currency,toUSD,convert,paymentToTicketCurrency,totalPaid,totalPaidUSD,outstanding,paymentUSD,createPayment,updatePayment,annulPayment};
+  return {round,currency,toUSD,convert,paymentToTicketCurrency,totalPaid,totalPaidUSD,outstanding,paymentUSD,createPayment,updatePayment,annulPayment,mergeTicketLedgers};
 });
