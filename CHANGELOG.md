@@ -1,3 +1,13 @@
+## V6.0.72beta — historial permanente de pagos por ticket
+- Incorpora «Pendiente de pago» como estado operativo cerrado, con validaciones de técnico y fecha de salida.
+- Registra pagos individuales dentro del ticket, con fecha, importe, moneda, tasa y notas; el historial permanece visible en Histórico para todos los estados.
+- Permite activar el registro en tickets antiguos indicando explícitamente el importe histórico ya recibido; no presume pagos ni deudas.
+- Añade corrección y anulación auditadas; los pagos anulados se conservan y no cuentan como ingresos. Se bloquea el borrado de tickets que conservan operaciones de pago.
+- Contabilidad presenta cada pago confirmado como ingreso individual por su fecha real y enlaza al ticket original. Los movimientos ECN manuales siguen separados.
+- El precio final no se altera por los pagos y se bloquean importes que superen el saldo pendiente. Al completar el cobro, el ticket pasa a «Entregado / Conforme».
+- El historial se guarda dentro del registro del ticket y viaja mediante el tipo de sincronización de tickets ya existente; no requiere cambios de esquema en Supabase. Los conflictos siguen las reglas de sincronización del ticket.
+- Solo Sandbox; Main y Supabase sin cambios.
+
 ## V6.0.71beta — mostrar correctamente el rol de Administrador Global
 - La ficha de perfil comprueba la autorización en el endpoint administrativo protegido y muestra «Administrador Global» cuando el usuario tiene un registro global activo.
 - Mantiene separado el rol operativo de `profiles.role`; no cambia el valor `customer` ni modifica permisos, usuarios o datos de Supabase.
