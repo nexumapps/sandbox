@@ -1,3 +1,4 @@
+// V6.0.73beta: proteger el Precio final frente a importes ya cobrados y reflejar pendientes de pago en Estadísticas.
 // V6.0.55beta: posición del menú calculada a partir de la altura real de la barra superior.\n// V6.0.50beta: sincronización local con elección online/local; cabecera compacta y menú móvil mejor espaciado.
 // V6.0.49beta: decisión explícita al recuperar conexión, identidad local visible y sincronización pausada en modo local.
 // V6.0.48beta: acceso local explícito sin sesión para trabajar sin conexión en el taller previamente configurado.
@@ -9,7 +10,7 @@
 // V6.0.67beta: guardar y mostrar el ticket de origen de cualquier tipo de reingreso.
 // V6.0.69beta: identificar el taller en las copias y bloquear restauraciones entre talleres.
 // V6.0.70beta: impedir exportaciones operativas si no hay un taller asignado.
-const APP_VERSION="6.0.72beta";
+const APP_VERSION="6.0.73beta";
 // V6.0-dev-v69: ficha compacta con fecha y equipo/cliente separados, métricas financieras repartidas a todo el ancho y técnico abreviado junto a la acción.
 // V6.0-dev-v66: el ticket ID ocupa toda la fila superior de la tarjeta económica y admite saltos de línea en IDs largos.
 // V6.0-dev-v65: mostrar el técnico responsable en la lista de Contabilidad y en su ficha económica sin alterar los datos económicos.
@@ -526,9 +527,9 @@ function renderStatistics(){
  const currentMax=niceScale(Math.max(...currentRows.map(r=>r[1]),0));
  const currentChart=currentRows.map(r=>chartBar(r[0],r[1],currentMax,"",({"Activos":"green","En espera":"blue","Pendientes":"yellow"})[r[0]]||"neutral"));
  const activeInPeriod=entries.filter(x=>!finals.includes(x.estado)).length;
- const finalRows=[["Total entrados",entries.length],["Activos",activeInPeriod],["Entregados conformes",entries.filter(x=>x.estado==="Entregado / Conforme").length],["Devueltos",entries.filter(x=>x.estado==="Devuelto").length],["Cancelados",entries.filter(x=>x.estado==="Cancelado").length],["Derivados",entries.filter(x=>x.estado==="Derivado").length]];
+ const finalRows=[["Total entrados",entries.length],["Activos",activeInPeriod],["Pendientes de pago",entries.filter(x=>x.estado==="Pendiente de pago").length],["Entregados conformes",entries.filter(x=>x.estado==="Entregado / Conforme").length],["Devueltos",entries.filter(x=>x.estado==="Devuelto").length],["Cancelados",entries.filter(x=>x.estado==="Cancelado").length],["Derivados",entries.filter(x=>x.estado==="Derivado").length]];
  const finalMax=niceScale(Math.max(...finalRows.map(r=>r[1]),0));
- const finalChart=finalRows.map(r=>chartBar(r[0],r[1],finalMax,"",({"Total entrados":"navy","Entregados conformes":"green","Devueltos":"red","Cancelados":"red","Derivados":"orange"})[r[0]]||"neutral"));
+ const finalChart=finalRows.map(r=>chartBar(r[0],r[1],finalMax,"",({"Total entrados":"navy","Pendientes de pago":"orange","Entregados conformes":"green","Devueltos":"red","Cancelados":"red","Derivados":"orange"})[r[0]]||"neutral"));
  const byCat=countMap(entries,"categoria");
  const catRows=byCat.map(([cat,total])=>{const catEntries=entries.filter(x=>x.categoria===cat);const ok=catEntries.filter(x=>x.estado==="Entregado / Conforme").length;const rate=total?((ok/total)*100):0;return{cat,total,rate}});
  const catMax=niceScale(Math.max(...catRows.map(r=>r.total),0));
@@ -704,6 +705,8 @@ function saveEconomyTicket(ticketId){
  const invRaw=$("econ_inversion").value,priceRaw=$("econ_precio").value,marginRaw=$("econ_margen").value;
  const rate=Number($("econ_tasa").value||0);
  if(x.moneda!=="USD"&&!(rate>0)){alert("Para CUP debes indicar una tasa de cambio mayor que cero.");return}
+ const nextPrice=Number(priceRaw||0);
+ if(paymentTracked(x)&&nextPrice+0.005<window.NexumPayments.totalPaid(x)){alert("El Precio final no puede quedar por debajo de lo que ya se recibió.");return}
  x.inversion=invRaw===""?"":Number(invRaw);
  x.precio=priceRaw===""?"":Number(priceRaw);
  const gross=Number(x.precio||0)-Number(x.inversion||0);
