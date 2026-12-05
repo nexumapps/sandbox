@@ -1,3 +1,10 @@
+## V6.0.75beta — evitar sincronizaciones automáticas duplicadas y simplificar ayudas
+- `run()` adquiere el bloqueo single-flight antes de refrescar la sesión, evitando ejecuciones paralelas por eventos simultáneos.
+- Los cambios locales que llegan durante una sincronización se agrupan y se envían al terminar.
+- Se simplifican textos de sincronización, cuenta y configuración; las explicaciones secundarias pasan a ayudas circulares «?».
+- Actualiza versión y caché PWA.
+- Solo Sandbox; sin cambios en Main ni Supabase.
+
 ## V6.0.74beta — Contabilidad con tarjetas unificadas por ticket
 - Se recupera la tarjeta económica clásica para todos los tickets, tanto históricos sin libro de pagos como tickets con pagos registrados.
 - Los cobros ya no generan una tarjeta independiente por operación: se agrupan por ticket para evitar mezcla de distribuciones.
