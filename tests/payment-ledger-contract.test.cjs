@@ -18,7 +18,7 @@ assert.ok(ui.includes("function annulTicketPayment"));
 assert.ok(ui.includes("function activateTicketPaymentHistory"));
 assert.ok(html.includes('id="pagoInicial"'));
 assert.ok(html.includes('id="paymentDialog"'));
-assert.ok(html.indexOf("payments-ui.js") < html.indexOf("app.js?v=146"));
+assert.ok(html.indexOf("payments-ui.js") < html.indexOf("app.js?v=147"));
 assert.ok(sw.includes("./payments-core.js") && sw.includes("./payments-ui.js"));
 console.log("payment-ledger integration contract: OK");
 
@@ -34,3 +34,7 @@ assert.ok(app.includes("let syncRunPromise=null;"));
 assert.ok(app.includes("if(syncRunPromise)return syncRunPromise;"));
 assert.ok(app.includes("if(autoPushRequested)scheduleAutoPush();"));
 assert.ok(html.includes('class="info-help"'));
+
+const pushFn=app.slice(app.indexOf("function scheduleAutoPush()"),app.indexOf('window.addEventListener("nexum-sync-local-pending"'));
+assert.ok(pushFn.indexOf('readOutbox().some(x=>x.status==="pending")')>=0,"auto-push must require pending outbox operations");
+assert.ok(pushFn.includes("autoPushRequested=false"),"empty outbox must clear pending auto-push request");
