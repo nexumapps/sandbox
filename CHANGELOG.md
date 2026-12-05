@@ -1,3 +1,12 @@
+## V6.0.74beta — Contabilidad con tarjetas unificadas por ticket
+- Se recupera la tarjeta económica clásica para todos los tickets, tanto históricos sin libro de pagos como tickets con pagos registrados.
+- Los cobros ya no generan una tarjeta independiente por operación: se agrupan por ticket para evitar mezcla de distribuciones.
+- Las tarjetas con libro de pagos muestran total cobrado, saldo pendiente y número de operaciones, manteniendo inversión, ganancia, margen, tasa, estado y técnico.
+- «Examinar» abre el detalle económico; dentro se muestra el historial completo de pagos y el botón «Ver ticket en Histórico».
+- Los filtros temporales incluyen una tarjeta si al menos uno de sus pagos cae dentro del período; el detalle conserva todas las operaciones del ticket.
+- Movimientos ECN siguen utilizando su tarjeta propia.
+- Solo Sandbox; sin cambios en Main ni en Supabase.
+
 ## V6.0.73beta — proteger pagos y completar Estadísticas
 - Impide guardar desde Economía un Precio final inferior al total de pagos confirmados del ticket; aplica la misma protección que ya existía al editar desde Histórico.
 - Incorpora «Pendientes de pago» al gráfico de estados finales comparados en Estadísticas, sin contarlos como equipos activos.
