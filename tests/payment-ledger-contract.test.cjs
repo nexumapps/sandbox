@@ -25,3 +25,12 @@ console.log("payment-ledger integration contract: OK");
 assert.ok(app.includes("function economyDisplayRows()"));
 assert.ok(app.includes("paymentHistoryMarkup(x)"));
 assert.ok(app.includes("Total cobrado"));
+
+const runStart=app.indexOf("async function run(options={})");
+const runLock=app.indexOf("window.NexumSyncBusy=true",runStart);
+const authRefresh=app.indexOf("NexumAuthSession?.refresh",runStart);
+assert.ok(runStart>=0&&runLock>runStart&&authRefresh>runLock,"sync lock must be acquired before auth refresh");
+assert.ok(app.includes("let syncRunPromise=null;"));
+assert.ok(app.includes("if(syncRunPromise)return syncRunPromise;"));
+assert.ok(app.includes("if(autoPushRequested)scheduleAutoPush();"));
+assert.ok(html.includes('class="info-help"'));
