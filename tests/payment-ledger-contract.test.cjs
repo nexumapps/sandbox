@@ -18,7 +18,7 @@ assert.ok(ui.includes("function annulTicketPayment"));
 assert.ok(ui.includes("function activateTicketPaymentHistory"));
 assert.ok(html.includes('id="pagoInicial"'));
 assert.ok(html.includes('id="paymentDialog"'));
-assert.ok(html.indexOf("payments-ui.js") < html.indexOf("app.js?v=143"));
+assert.ok(html.indexOf("payments-ui.js") < html.indexOf("app.js?v=145"));
 assert.ok(sw.includes("./payments-core.js") && sw.includes("./payments-ui.js"));
 console.log("payment-ledger integration contract: OK");
 
