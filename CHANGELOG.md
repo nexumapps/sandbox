@@ -1,3 +1,8 @@
+## V6.0.78beta — textos breves y ayudas contextuales
+- Simplifica los textos de Inicio, Nuevo ticket, Cola, Histórico, Estadísticas y Revisión de sincronización.
+- Mueve la explicación de campos obligatorios, pago inicial, tasa de cambio y fotos a ayudas contextuales «?».
+- No cambia reglas de negocio, validaciones, datos ni sincronización. Solo Sandbox.
+
 ## V6.0.77beta — filtros ampliados de Contabilidad
 - Añade rango de fechas personalizado con límites inclusivos «Desde» y «Hasta».
 - Añade filtros de moneda (CUP/USD) y tipo de registro (tickets/pagos o movimientos ECN).
