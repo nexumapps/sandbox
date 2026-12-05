@@ -230,3 +230,31 @@ En Android, la nueva vista de Contabilidad mostraba pagos como tarjetas independ
 - Comprobar visualmente en Android tickets antiguos y migrados, con uno o varios pagos y pagos anulados.
 - Verificar filtros temporales, acciones de pago, acceso a Histórico y movimientos ECN.
 - No se modificó Main ni Supabase.
+
+
+## 13. Simplificación de textos y sincronización automática — 2026-12-05 (V6.0.75beta)
+
+### Solicitud del usuario
+- Reducir textos explicativos en toda la interfaz: mensajes cortos, directos y solo cuando aporten algo.
+- Mover explicaciones secundarias a botones circulares «?» que desplieguen una ayuda breve.
+- Investigar y corregir la sincronización automática, que en ocasiones parece repetirse muchas veces en un instante.
+
+### Corrección técnica aplicada en Sandbox
+- Hallazgo: `run()` comprobaba `window.NexumSyncBusy`, pero esperaba a `NexumAuthSession.refresh()` antes de activar el bloqueo. Varias llamadas simultáneas podían superar la comprobación y quedar esperando el refresco; al resolverse, podían iniciar sincronizaciones paralelas.
+- `run()` ahora adquiere el bloqueo inmediatamente, antes del primer `await`, y comparte una única promesa de ejecución (`syncRunPromise`) para evitar ejecuciones simultáneas.
+- Los cambios locales que ocurren durante una sincronización se agrupan y se programa un único envío al finalizar.
+- Se mantiene el pull periódico y el procesamiento de operaciones pendientes; no se desactiva la sincronización automática.
+- En sincronización, cuenta, taller, paleta y categorías se acortaron textos y se añadieron ayudas circulares «?» donde la explicación puede ser secundaria.
+
+### Archivos/versiones
+- `app.js`: `6.0.75beta`, bloqueo single-flight y agrupación de autoenvíos.
+- `index.html`: textos compactos y ayudas contextuales.
+- `styles.css`: estilo de ayuda circular.
+- `sw.js`: caché `nexum-v156`, `app.js?v=146`, `styles.css?v=117`.
+- `version.txt` y `CHANGELOG.md` actualizados.
+
+### Pendiente
+- Ejecutar pruebas automatizadas y revisión sintáctica.
+- Comprobar en Android si desaparecen las sincronizaciones repetidas y si los cambios locales siguen enviándose sin pérdida.
+- Continuar el inventario de textos explicativos en las demás pantallas y trasladar solo los realmente secundarios a «?».
+- No se modificó Main ni Supabase.
