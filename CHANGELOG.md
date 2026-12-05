@@ -1,3 +1,9 @@
+## V6.0.73beta — proteger pagos y completar Estadísticas
+- Impide guardar desde Economía un Precio final inferior al total de pagos confirmados del ticket; aplica la misma protección que ya existía al editar desde Histórico.
+- Incorpora «Pendientes de pago» al gráfico de estados finales comparados en Estadísticas, sin contarlos como equipos activos.
+- Actualiza la versión interna y visible, la referencia de `app.js` y la caché PWA.
+- Solo Sandbox. Sin cambios en Main ni en Supabase.
+
 ## V6.0.72beta — historial permanente de pagos por ticket
 - Incorpora «Pendiente de pago» como estado operativo cerrado, con validaciones de técnico y fecha de salida.
 - Registra pagos individuales dentro del ticket, con fecha, importe, moneda, tasa y notas; el historial permanece visible en Histórico para todos los estados.
