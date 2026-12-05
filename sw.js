@@ -1,7 +1,7 @@
 /* NEXUM Taller PWA — cache de recursos estáticos y fallback de navegación offline. */
-const CACHE = 'nexum-v157';
+const CACHE = 'nexum-v158';
 const ASSETS = [
-  './', './index.html', './styles.css?v=117', './app.js?v=147', './version.txt', './sync-core.js', './payments-core.js', './payments-ui.js',
+  './', './index.html', './styles.css?v=118', './app.js?v=148', './version.txt', './sync-core.js', './payments-core.js', './payments-ui.js',
   './manifest.webmanifest', './logo-claro.svg', './logo-oscuro.svg',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png'
 ];
