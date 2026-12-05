@@ -10,6 +10,8 @@ assert.ok(app.includes('const finals=["Pendiente de pago"'));
 assert.ok(app.includes("\${paymentHistoryMarkup(x)}"));
 assert.ok(ui.includes("if(equivalent>available+0.005)"));
 assert.ok(app.includes("function mergeTicketPaymentConflict"));
+assert.ok(app.includes("if(paymentTracked(x)&&nextPrice+0.005<window.NexumPayments.totalPaid(x))"));
+assert.ok(app.includes('["Pendientes de pago",entries.filter(x=>x.estado==="Pendiente de pago").length]'));
 assert.ok(app.includes('data-sync-conflict="merge-payments"'));
 assert.ok(ui.includes("function paymentHistoryMarkup(x)"));
 assert.ok(ui.includes("function annulTicketPayment"));
