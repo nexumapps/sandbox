@@ -312,3 +312,13 @@ En Android, la nueva vista de Contabilidad mostraba pagos como tarjetas independ
 - Probar en Android fechas personalizadas, límites inclusivos, filtros CUP/USD, tickets con pagos en monedas distintas, movimientos ECN y combinación de filtros.
 - Confirmar que los indicadores cambian con el período, pero no con moneda/tipo, según el alcance descrito.
 - No se modificó Main ni Supabase.
+
+
+## 16. Textos breves y ayudas contextuales — 2026-12-05 (V6.0.78beta)
+
+- Se acortaron descripciones de Inicio, Nuevo ticket, Cola, Histórico, Estadísticas y Revisión de sincronización.
+- Las explicaciones de campos obligatorios, pago inicial, tasa de cambio y fotos se movieron a iconos «?» usando el componente visual contextual ya existente.
+- No se alteró lógica de negocio, datos, Supabase ni sincronización.
+- Archivos: `index.html`, `sw.js`, `CHANGELOG.md`, `CONTEXTO_CONTINUIDAD.md`.
+- Versión visible: 6.0.78beta; recursos `app.js?v=149`, `styles.css?v=119`, caché `nexum-v159`.
+- Pendiente de comprobación visual en Android.
