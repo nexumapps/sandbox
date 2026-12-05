@@ -1,3 +1,4 @@
+// V6.0.75beta: bloqueo single-flight antes del refresco de sesión y agrupación de eventos de autoenvío.
 // V6.0.74beta: Contabilidad vuelve a tarjetas por ticket; pagos agrupados y detalle desde Examinar.
 // V6.0.73beta: proteger el Precio final frente a importes ya cobrados y reflejar pendientes de pago en Estadísticas.
 // V6.0.55beta: posición del menú calculada a partir de la altura real de la barra superior.\n// V6.0.50beta: sincronización local con elección online/local; cabecera compacta y menú móvil mejor espaciado.
@@ -11,7 +12,7 @@
 // V6.0.67beta: guardar y mostrar el ticket de origen de cualquier tipo de reingreso.
 // V6.0.69beta: identificar el taller en las copias y bloquear restauraciones entre talleres.
 // V6.0.70beta: impedir exportaciones operativas si no hay un taller asignado.
-const APP_VERSION="6.0.74beta";
+const APP_VERSION="6.0.75beta";
 // V6.0-dev-v69: ficha compacta con fecha y equipo/cliente separados, métricas financieras repartidas a todo el ancho y técnico abreviado junto a la acción.
 // V6.0-dev-v66: el ticket ID ocupa toda la fila superior de la tarjeta económica y admite saltos de línea en IDs largos.
 // V6.0-dev-v65: mostrar el técnico responsable en la lista de Contabilidad y en su ficha económica sin alterar los datos económicos.
@@ -1183,43 +1184,39 @@ function renderInbox(){
   cursor=Number(r.next_cursor||cursor);contextStorage.setItem(CURSOR_KEY,String(cursor));if(!r.has_more)break;
  }
  contextStorage.setItem("nexum_sync_inbox_v1",JSON.stringify(inbox.slice(-2000)));renderInbox();return {received,applied,review};}
+ let syncRunPromise=null;
  async function run(options={}){
   const quiet=options?.quiet===true;
+  if(syncRunPromise)return syncRunPromise;
   if(window.NexumSyncBusy)throw Error("Ya hay una sincronización en curso.");
-  if(navigator.onLine===false)throw Error("No hay conexión. El taller sigue disponible localmente y las operaciones pendientes se conservaron.");
-  await window.NexumAuthSession?.refresh?.();
-  const s=session(),c=cfg();
-  if(!s)throw Error("Inicia sesión primero.");
-  if(!c?.workshopId||!/^[0-9a-f-]{36}$/i.test(c.workshopId))throw Error("Esta cuenta todavía no tiene un taller asignado o no se ha podido comprobar su membresía.");
-  if(navigator.onLine===false)throw Error("No hay conexión. Las operaciones pendientes se conservaron.");
   window.NexumSyncBusy=true;
   const btn=$("syncNowBtn"),restoreSyncButton=setButtonBusy(btn,"Sincronizando…");
-  status("Sincronizando…","Enviando cambios, recibiendo novedades y aplicando automáticamente los cambios seguros.");
-  try{
-   const d=await ensureDevice(s,c);
-   let sent=0,conflicts=0,received=0,applied=0,review=0,quietCycles=0,cycles=0;
-   // V20: coordina varios ciclos en una sola pulsación para absorber cambios que se hagan visibles tras el primer envío.
-   // Dos ciclos tranquilos consecutivos confirman estabilidad; conflictos/revisiones nunca se fuerzan ni se sobrescriben.
-   for(let cycle=0;cycle<4;cycle++){
-    cycles++;
-    const pushed=await push(s,c,d);
-    sent+=pushed.sent;conflicts+=pushed.conflicts;
-    const pulled=await pull(s,c);
-    received+=pulled.received;applied+=pulled.applied;review+=pulled.review;
-    if(conflicts>0||review>0)break;
-    const quiet=pushed.sent===0&&pulled.received===0&&pulled.applied===0&&readOutbox().filter(x=>x.status==="pending").length===0;
-    quietCycles=quiet?quietCycles+1:0;
-    if(quietCycles>=2)break;
-   }
-   const remaining=readOutbox().filter(x=>x.status==="pending").length;
-   const finalTitle=conflicts||review?"Revisión necesaria":remaining?"Cambios pendientes":"Sincronización completada";
-   const summary=`Enviadas: ${sent}; conflictos: ${conflicts}; pendientes: ${remaining}; cambios recibidos: ${received}; aplicados: ${applied}; para revisar: ${review}.`;
-   status(finalTitle,summary);
-   if(!quiet)alert(`${conflicts||review?"❌ ERROR / REVISIÓN":"✅ TODO CORRECTO"}\nSincronización terminada.\n${summary}\nCiclos completados: ${cycles}${conflicts||review?"\n❌ Hay cambios que requieren revisión; no se sobrescribieron automáticamente.":""}`);
-  }catch(e){
-   status("Sincronización pendiente",e.message+" Los datos locales se conservaron.");
-   if(!quiet)alert("❌ ERROR: No se completó la sincronización: "+e.message+"\n\n✅ Los datos locales siguen guardados y las operaciones se pueden reintentar.");
-  }finally{window.NexumSyncBusy=false;restoreSyncButton();render();window.dispatchEvent(new Event("nexum-sync-idle"));}
+  syncRunPromise=(async()=>{
+   try{
+    if(navigator.onLine===false)throw Error("No hay conexión. El taller sigue disponible localmente y las operaciones pendientes se conservaron.");
+    await window.NexumAuthSession?.refresh?.();
+    const s=session(),c=cfg();
+    if(!s)throw Error("Inicia sesión primero.");
+    if(!c?.workshopId||!/^[0-9a-f-]{36}$/i.test(c.workshopId))throw Error("Esta cuenta todavía no tiene un taller asignado o no se ha podido comprobar su membresía.");
+    if(navigator.onLine===false)throw Error("No hay conexión. Las operaciones pendientes se conservaron.");
+    status("Sincronizando…","Enviando cambios y recibiendo novedades.");
+    const d=await ensureDevice(s,c);
+    let sent=0,conflicts=0,received=0,applied=0,review=0,quietCycles=0,cycles=0;
+    for(let cycle=0;cycle<4;cycle++){
+     cycles++;const pushed=await push(s,c,d);sent+=pushed.sent;conflicts+=pushed.conflicts;
+     const pulled=await pull(s,c);received+=pulled.received;applied+=pulled.applied;review+=pulled.review;
+     if(conflicts>0||review>0)break;
+     const quietCycle=pushed.sent===0&&pulled.received===0&&pulled.applied===0&&readOutbox().filter(x=>x.status==="pending").length===0;
+     quietCycles=quietCycle?quietCycles+1:0;if(quietCycles>=2)break;
+    }
+    const remaining=readOutbox().filter(x=>x.status==="pending").length;
+    const finalTitle=conflicts||review?"Revisión necesaria":remaining?"Cambios pendientes":"Sincronización completada";
+    const summary=`Enviadas: ${sent}; conflictos: ${conflicts}; pendientes: ${remaining}; recibidos: ${received}; aplicados: ${applied}; por revisar: ${review}.`;
+    status(finalTitle,summary);if(!quiet)alert(`${conflicts||review?"REVISIÓN NECESARIA":"SINCRONIZACIÓN COMPLETADA"}\n${summary}\nCiclos: ${cycles}`);
+   }catch(e){status("Sincronización pendiente",e.message+" Los datos locales se conservaron.");if(!quiet)alert("No se completó la sincronización: "+e.message+"\n\nLos datos locales siguen guardados.");}
+   finally{window.NexumSyncBusy=false;restoreSyncButton();render();syncRunPromise=null;window.dispatchEvent(new Event("nexum-sync-idle"));}
+  })();
+  return syncRunPromise;
  }
  const syncBtn=$("syncNowBtn");if(syncBtn)syncBtn.onclick=()=>{
   if(window.NexumOfflineLocalMode&&!session()){
@@ -1235,7 +1232,7 @@ function renderInbox(){
  // V6.0.47beta: sincronización automática prudente. La consulta remota solo ejecuta pull;
  // las operaciones locales disparan una sincronización completa con espera corta para agrupar ediciones.
  const AUTO_PULL_INTERVAL=30000,AUTO_PUSH_DEBOUNCE=1400;
- let autoPullTimer=null,autoPushTimer=null,autoPullBusy=false;
+ let autoPullTimer=null,autoPushTimer=null,autoPullBusy=false,autoPushRequested=false;
  function autoSyncReady(){return !window.NexumOfflineLocalMode&&document.visibilityState!=="hidden"&&navigator.onLine!==false&&!!session()&&!!cfg()?.workshopId;}
  async function pollRemoteChanges(){
   if(!autoSyncReady()||window.NexumSyncBusy||autoPullBusy)return;
@@ -1266,11 +1263,12 @@ function renderInbox(){
   },delay);
  }
  function scheduleAutoPush(){
+  autoPushRequested=true;
   if(autoPushTimer)clearTimeout(autoPushTimer);
   if(!autoSyncReady())return;
   autoPushTimer=setTimeout(()=>{
-   autoPushTimer=null;
-   if(autoSyncReady()&&!window.NexumSyncBusy)run({quiet:true}).catch(e=>console.warn("Envío automático pendiente:",e?.message||e));
+   autoPushTimer=null;if(!autoSyncReady()||window.NexumSyncBusy)return;
+   autoPushRequested=false;run({quiet:true}).catch(e=>console.warn("Envío automático pendiente:",e?.message||e));
   },AUTO_PUSH_DEBOUNCE);
  }
  window.addEventListener("nexum-sync-local-pending",scheduleAutoPush);
@@ -1280,7 +1278,7 @@ function renderInbox(){
  window.addEventListener("focus",()=>{refreshWorkshopAssignment(true);scheduleAutoPull(0);scheduleAutoPush();});
  window.addEventListener("nexum-sync-config-changed",()=>{render();scheduleAutoPull(0);scheduleAutoPush();});
  window.addEventListener("nexum-sync-auth-changed",()=>{refreshWorkshopAssignment(true);scheduleAutoPull(0);scheduleAutoPush();});
- window.addEventListener("nexum-sync-idle",()=>{if(assignmentError)refreshWorkshopAssignment(true);if(autoSyncReady())scheduleAutoPull(AUTO_PULL_INTERVAL);});
+ window.addEventListener("nexum-sync-idle",()=>{if(assignmentError)refreshWorkshopAssignment(true);if(autoSyncReady()){scheduleAutoPull(AUTO_PULL_INTERVAL);if(autoPushRequested)scheduleAutoPush();}});
  window.addEventListener("storage",e=>{if([SESSION_KEY,CFG_KEY,OUTBOX].includes(e.key)){render();if(e.key===SESSION_KEY)refreshWorkshopAssignment(true);if(e.key===OUTBOX)scheduleAutoPush();}});
  render();refreshWorkshopAssignment(true);scheduleAutoPull(0);scheduleAutoPush();
 })();
