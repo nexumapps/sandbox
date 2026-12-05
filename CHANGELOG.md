@@ -1,3 +1,11 @@
+## V6.0.77beta — filtros ampliados de Contabilidad
+- Añade rango de fechas personalizado con límites inclusivos «Desde» y «Hasta».
+- Añade filtros de moneda (CUP/USD) y tipo de registro (tickets/pagos o movimientos ECN).
+- Conserva la presentación agrupada por ticket y el detalle completo de pagos en «Examinar».
+- El rango temporal seleccionado también delimita los indicadores económicos y los totales de movimientos ECN; moneda y tipo filtran la lista, sin alterar los indicadores globales.
+- Valida rangos invertidos y permite limpiar todos los filtros.
+- No modifica registros, esquema ni funciones de Supabase. Solo Sandbox.
+
 ## V6.0.76beta — detener el bucle de autoenvío sin operaciones pendientes
 - Causa localizada: el listener `nexum-sync-idle` reintentaba `scheduleAutoPush()` si `autoPushRequested` seguía activo, incluso cuando la bandeja ya estaba vacía. Al reintentarse cada 1,4 s, podía crear un ciclo continuo.
 - `scheduleAutoPush()` ahora comprueba que exista al menos una operación `pending` antes de marcar o reprogramar un envío; vuelve a comprobarlo justo antes de iniciar `run()`.
