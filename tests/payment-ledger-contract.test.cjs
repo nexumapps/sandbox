@@ -8,7 +8,7 @@ const sw = fs.readFileSync(path.join(root,"sw.js"),"utf8");
 const ui = fs.readFileSync(path.join(root,"payments-ui.js"),"utf8");
 assert.ok(app.includes('const finals=["Pendiente de pago"'));
 assert.ok(app.includes("\${paymentHistoryMarkup(x)}"));
-assert.ok(app.includes("if(equivalent>available+0.005)"));
+assert.ok(ui.includes("if(equivalent>available+0.005)"));
 assert.ok(app.includes("function mergeTicketPaymentConflict"));
 assert.ok(app.includes('data-sync-conflict="merge-payments"'));
 assert.ok(ui.includes("function paymentHistoryMarkup(x)"));
