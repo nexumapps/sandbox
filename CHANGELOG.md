@@ -1,3 +1,9 @@
+## V6.0.80beta — simplificación de filtros del Histórico
+- Un solo buscador con selector de alcance: cualquier dato o selección múltiple de campos.
+- Categoría, estado y origen pasan a filtros de selección múltiple.
+- Períodos alineados con Contabilidad (todo, hoy, 7/30 días, mes actual/anterior y fechas personalizadas), con selector de fecha de entrada o salida.
+- Solo Sandbox; sin cambios en Main ni Supabase.
+
 ## V6.0.79beta — filtros de Histórico y borrado de tickets con pagos
 - Histórico: añade filtros independientes por Ticket ID, Equipo ID, cliente (incluye CID y contacto), equipo/modelo, técnico y rango de fechas; permite elegir si las fechas corresponden a entrada o salida.
 - El buscador general y los filtros existentes por categoría, estado y origen se mantienen y se combinan con los nuevos.
