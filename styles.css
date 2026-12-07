@@ -619,3 +619,79 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .history-check-option{color:var(--text)!important}
 .history-check-option input[type="checkbox"]{appearance:none;-webkit-appearance:none;background:var(--surface)!important;border:1px solid var(--muted)!important;border-radius:4px;accent-color:var(--accent);cursor:pointer}
 .history-check-option input[type="checkbox"]:checked{background-color:var(--accent)!important;border-color:var(--accent)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8 3 3 7-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:center!important;background-size:12px 12px!important}
+
+
+/* V6.0.80beta — coherencia del modo claro y variables compartidas por componentes heredados. */
+:root[data-theme="light"],:root[data-theme="system"]{
+  --soft:var(--surface);--border:var(--line);--border-color:var(--line);
+  --surface-2:var(--surface);--surface-hover:var(--surface);
+}
+:root[data-theme="light"] .chartvalue,
+:root[data-theme="light"] .chartcard h3,
+:root[data-theme="light"] .chartlabel,
+:root[data-theme="light"] .ratebar strong,
+:root[data-theme="light"] .econnumbers b{color:var(--text)}
+:root[data-theme="light"] .chartvalue span,
+:root[data-theme="light"] .sortlabel,
+:root[data-theme="light"] .statsfilterlabel,
+:root[data-theme="light"] .movement-notes{color:var(--muted)}
+:root[data-theme="light"] .charttrack,
+:root[data-theme="light"] .bar{background:var(--surface)}
+:root[data-theme="light"] .econcase,
+:root[data-theme="light"] .movement,
+:root[data-theme="light"] .movement-row,
+:root[data-theme="light"] .econ-source,
+:root[data-theme="light"] .innercard,
+:root[data-theme="light"] .detailitem{background:var(--card);color:var(--text);border-color:var(--line)}
+:root[data-theme="light"] .econ-source span,
+:root[data-theme="light"] .detailitem small{color:var(--muted)}
+:root[data-theme="light"] .econ-detail input[readonly]{background:var(--surface);color:var(--text)}
+:root[data-theme="light"] .client-suggestion-panel{background:var(--card);border-color:var(--line);color:var(--text);box-shadow:0 12px 30px rgba(16,42,67,.16)}
+:root[data-theme="light"] .client-suggestion-head{background:var(--card);color:var(--muted);border-bottom-color:var(--line)}
+:root[data-theme="light"] .client-suggestion-option span{color:var(--muted)}
+:root[data-theme="light"] .client-suggestion-option+.client-suggestion-option{border-top-color:var(--line)}
+:root[data-theme="light"] .client-suggestion-close{background:var(--surface);border-color:var(--line);color:var(--text)}
+:root[data-theme="light"] .client-suggestion-option:active,
+:root[data-theme="light"] .client-suggestion-option:focus-visible{background:var(--selected);outline-color:var(--accent)}
+:root[data-theme="light"] .sync-diff-head{background:var(--surface);color:var(--text)}
+:root[data-theme="light"] .sync-diff,
+:root[data-theme="light"] .sync-diff-row{border-color:var(--line)}
+
+/* El modo Sistema conserva el aspecto claro cuando Android está en modo claro. */
+@media(prefers-color-scheme:light){
+  :root[data-theme="system"] .case.done{background:color-mix(in srgb,var(--green) 9%,var(--card))}
+  :root[data-theme="system"] .case.done .badge{background:#cdebd0!important;color:#174d22!important}
+  :root[data-theme="system"] .case.returned .badge,
+  :root[data-theme="system"] .case.cancelled .badge{background:#f8cfd2!important;color:#861b24!important}
+  :root[data-theme="system"] .case.confirm .badge{background:#cfeaf9!important;color:#124d70!important}
+  :root[data-theme="system"] .case.ready .badge{background:#ffe9a6!important;color:#694400!important}
+  :root[data-theme="system"] .case.derived .badge{background:#ffd8b5!important;color:#713300!important}
+  :root[data-theme="system"] .case.wait .badge{background:#dfe4e9!important;color:#293746!important}
+  :root[data-theme="system"] .meta,
+  :root[data-theme="system"] .muted,
+  :root[data-theme="system"] .field-help,
+  :root[data-theme="system"] .money-equivalent{color:var(--muted)}
+  :root[data-theme="system"] .close{background:var(--soft)!important;color:var(--text)!important;border-color:var(--line)!important}
+  :root[data-theme="system"] .listtable th{background:var(--surface);color:var(--text)}
+  :root[data-theme="system"] .listwrap .listtable tbody tr.rowdone{background:#e7f5e8;color:#245b2a}
+  :root[data-theme="system"] .listwrap .listtable tbody tr.rowreturned,
+  :root[data-theme="system"] .listwrap .listtable tbody tr.rowcancelled{background:#fde8e8;color:#8f1c1c}
+  :root[data-theme="system"] .listwrap .listtable tbody tr.rowconfirm{background:#e6f3fb;color:#155e8c}
+  :root[data-theme="system"] .listwrap .listtable tbody tr.rowready{background:#fff4cf;color:#805500}
+  :root[data-theme="system"] .listwrap .listtable tbody tr.rowderived{background:#fff0e3;color:#91420a}
+  :root[data-theme="system"] .listwrap .listtable tbody tr.rowwait{background:#f4f7fa;color:#243b53}
+  :root[data-theme="system"] .listwrap .rowdone .badge{background:#ccebd0;color:#205b27}
+  :root[data-theme="system"] .listwrap .rowreturned .badge,
+  :root[data-theme="system"] .listwrap .rowcancelled .badge{background:#f7caca;color:#8f1c1c}
+  :root[data-theme="system"] .listwrap .rowconfirm .badge{background:#cce8f7;color:#124e75}
+  :root[data-theme="system"] .listwrap .rowready .badge{background:#ffe7a3;color:#704900}
+  :root[data-theme="system"] .listwrap .rowderived .badge{background:#ffd9bd;color:#833b08}
+  :root[data-theme="system"] .listwrap .rowwait .badge{background:#e2e8ef;color:#334e68}
+  :root[data-theme="system"] .client-suggestion-panel{background:var(--card);border-color:var(--line);color:var(--text);box-shadow:0 12px 30px rgba(16,42,67,.16)}
+  :root[data-theme="system"] .client-suggestion-head{background:var(--card);color:var(--muted);border-bottom-color:var(--line)}
+  :root[data-theme="system"] .client-suggestion-option span{color:var(--muted)}
+  :root[data-theme="system"] .client-suggestion-option+.client-suggestion-option{border-top-color:var(--line)}
+  :root[data-theme="system"] .client-suggestion-close{background:var(--surface);border-color:var(--line);color:var(--text)}
+  :root[data-theme="system"] .client-suggestion-option:active,
+  :root[data-theme="system"] .client-suggestion-option:focus-visible{background:var(--selected);outline-color:var(--accent)}
+}
