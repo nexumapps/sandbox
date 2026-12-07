@@ -602,3 +602,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .history-check-option input{width:16px;height:16px;margin:0;flex:0 0 auto}
 .history-search-select .history-multi-options{position:absolute;z-index:20;top:100%;left:0;right:0;background:white;border:1px solid #bcccdc;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
 @media(max-width:700px){.history-search-row{grid-template-columns:minmax(0,1fr) auto}.history-search-select{grid-column:1}.history-search-row #filterBtn{grid-column:2;grid-row:1/3}.history-multi-grid{grid-template-columns:1fr}.history-date-tools{grid-template-columns:1fr}}
+
+/* Alineación de casillas en los filtros del Histórico */
+.history-check-option{display:flex!important;align-items:center!important;gap:8px;line-height:1.35;padding:5px 0}
+.history-check-option input[type="checkbox"]{appearance:auto;-webkit-appearance:checkbox;width:16px!important;height:16px!important;min-width:16px;max-width:16px;padding:0!important;margin:0!important;flex:0 0 16px;align-self:center;vertical-align:middle}
