@@ -1,3 +1,9 @@
+## V6.0.79beta — filtros de Histórico y borrado de tickets con pagos
+- Histórico: añade filtros independientes por Ticket ID, Equipo ID, cliente (incluye CID y contacto), equipo/modelo, técnico y rango de fechas; permite elegir si las fechas corresponden a entrada o salida.
+- El buscador general y los filtros existentes por categoría, estado y origen se mantienen y se combinan con los nuevos.
+- Permite borrar tickets con pagos registrados, incluso si hay operaciones anuladas. La confirmación advierte que se elimina también el historial económico asociado y que el ticket deja de figurar en Contabilidad; la eliminación se encola para sincronizarse con los demás dispositivos.
+- Solo Sandbox. Sin cambios en Main ni en Supabase.
+
 ## V6.0.78beta — textos breves y ayudas contextuales
 - Simplifica los textos de Inicio, Nuevo ticket, Cola, Histórico, Estadísticas y Revisión de sincronización.
 - Mueve la explicación de campos obligatorios, pago inicial, tasa de cambio y fotos a ayudas contextuales «?».
