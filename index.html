@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#102a43"><meta name="description" content="Gestión local del taller NEXUM"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="NEXUM"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>NEXUM — Taller · V6.0.79beta</title>
+<title>NEXUM — Taller · V6.0.80beta</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png" type="image/png"><link rel="stylesheet" href="styles.css?v=119">
 </head>
 <body class="auth-locked">
@@ -71,8 +71,8 @@
 
 <section id="historico" class="view">
 <div class="sectionhead"><div><h2>Histórico</h2><p>Busca y consulta tickets anteriores.</p></div><div class="actions"><button class="primary" id="exportBtn">Exportar a Excel</button><label class="sortlabel">Ordenar<select id="historySort"><option value="entrada_desc">Entrada ↓</option><option value="entrada_asc">Entrada ↑</option><option value="salida_desc">Salida ↓</option><option value="salida_asc">Salida ↑</option><option value="ticket_asc">Ticket ↑</option><option value="ticket_desc">Ticket ↓</option></select></label><div class="viewtoggle"><button id="historyMosaic" class="active">Mosaico</button><button id="historyList">Lista</button></div></div></div>
-<div class="card searchbox"><div class="two"><input id="search" placeholder="Buscar por cualquier dato..."><button class="secondary" type="button" id="filterBtn">⚙ Filtros</button></div>
-<div id="filterPanel" class="filterpanel hidden"><div class="three"><label>Ticket ID<input id="historyTicketId" placeholder="Buscar ticket"></label><label>Equipo ID<input id="historyEquipmentId" placeholder="Buscar equipo"></label><label>Cliente<input id="historyClient" placeholder="Nombre, CID o contacto"></label></div><div class="two"><label>Equipo<input id="historyEquipment" placeholder="Equipo o modelo"></label><label>Técnico<input id="historyTechnician" placeholder="Nombre del técnico"></label></div><div class="three"><label>Categoría<select id="filterCategoria"><option value="">Todas</option></select></label><label>Estado<select id="filterEstado"><option value="">Todos</option></select></label><label>Origen<select id="filterOrigen"><option value="">Todos</option><option>Particular</option><option>Colaborador</option><option>Negocio</option></select></label></div><div class="three"><label>Fecha según<select id="historyDateField"><option value="entrada">Entrada</option><option value="salida">Salida</option></select></label><label>Desde<input id="historyFrom" type="date"></label><label>Hasta<input id="historyTo" type="date"></label></div><div class="actions"><button class="secondary" type="button" id="clearFilters">Limpiar filtros</button></div></div></div>
+<div class="card searchbox"><div class="history-search-row"><input id="search" placeholder="Buscar por cualquier dato..."><details class="history-multi history-search-select"><summary>Buscar en: <span id="historySearchSummary">Cualquier dato</span></summary><div id="historySearchFields" class="history-multi-options"></div></details><button class="secondary" type="button" id="filterBtn">⚙ Filtros</button></div>
+<div id="filterPanel" class="filterpanel hidden"><div class="history-multi-grid"><details class="history-multi"><summary>Categoría</summary><div id="historyCategories" class="history-multi-options"></div></details><details class="history-multi"><summary>Estado</summary><div id="historyStates" class="history-multi-options"></div></details><details class="history-multi"><summary>Origen</summary><div id="historyOrigins" class="history-multi-options"></div></details></div><div class="history-date-tools"><label>Período<select id="historyPeriod"><option value="all">Todo</option><option value="today">Hoy</option><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="month">Este mes</option><option value="prevmonth">Mes anterior</option><option value="custom">Fechas personalizadas</option></select></label><label>Fecha según<select id="historyDateField"><option value="entrada">Entrada</option><option value="salida">Salida</option></select></label></div><div id="historyDateRange" class="two economy-date-range hidden"><label>Desde<input id="historyFrom" type="date"></label><label>Hasta<input id="historyTo" type="date"></label></div><div class="actions"><button class="secondary" type="button" id="clearFilters">Limpiar filtros</button></div></div></div>
 <div id="results"></div></section>
 
 <section id="estadisticas" class="view">
@@ -128,5 +128,5 @@
 <script src="sync-core.js"></script>
 <script src="payments-core.js"></script>
 <script src="payments-ui.js"></script>
-<script src="app.js?v=150"></script>
+<script src="app.js?v=151"></script>
 </body></html>
