@@ -267,6 +267,7 @@ function applyTheme(){
  root.dataset.fontSize=["small","medium","large"].includes(appSettings.fontSize)?appSettings.fontSize:"medium";
  root.dataset.iconSize=["small","medium","large"].includes(appSettings.iconSize)?appSettings.iconSize:"medium";
  ["--bg","--card","--surface","--text","--muted","--line","--field","--nav","--selected"].forEach((k,i)=>root.style.setProperty(k,v[i]));
+ root.style.setProperty("--soft",v[2]);root.style.setProperty("--border",v[5]);root.style.setProperty("--border-color",v[5]);root.style.setProperty("--surface-2",v[2]);root.style.setProperty("--surface-hover",v[2]);
  root.style.setProperty("--accent",p.accent);
  const logo=$("brandLogo");if(logo&&logo.getAttribute("src")!=="logo-oscuro.svg")logo.src="logo-oscuro.svg";
  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=v[0];
