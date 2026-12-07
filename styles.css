@@ -695,3 +695,39 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   :root[data-theme="system"] .client-suggestion-option:active,
   :root[data-theme="system"] .client-suggestion-option:focus-visible{background:var(--selected);outline-color:var(--accent)}
 }
+
+
+/* V6.0.80beta — acabado claro de navegación y cabecera. */
+:root[data-theme="light"] .topbar,
+:root[data-theme="light"] .topbar-tools{background:var(--nav)!important;color:var(--text)!important}
+:root[data-theme="light"] .brand-home-button,
+:root[data-theme="light"] .brand-home-button .brand-version,
+:root[data-theme="light"] .sidebar-app-name,
+:root[data-theme="light"] .account-identity-status{color:var(--text)!important}
+:root[data-theme="light"] .menu-toggle span{background:var(--text)!important}
+:root[data-theme="light"] .icon-action,
+:root[data-theme="light"] .sync-status{color:var(--text)!important;background:var(--surface)!important;border-color:var(--line)!important}
+:root[data-theme="light"] .sync-status[data-sync-state="success"]{color:#187a45!important;background:#e7f5ec!important}
+:root[data-theme="light"] .sync-status[data-sync-state="conflict"]{color:#a51f2b!important;background:#fdebed!important}
+:root[data-theme="light"] .sync-status[data-sync-state="error"]{color:#92520a!important;background:#fff3df!important}
+:root[data-theme="light"] .sync-status-dot{box-shadow:0 0 0 2px var(--surface)!important}
+:root[data-theme="light"] .app-sidebar{background:var(--card)!important;color:var(--text)!important;border-right:1px solid var(--line);box-shadow:8px 0 26px rgba(16,42,67,.12)}
+:root[data-theme="light"] .sidebar-heading{border-bottom-color:var(--line)!important;color:var(--text)!important}
+:root[data-theme="light"] .sidebar-heading small,
+:root[data-theme="light"] .sidebar-footer{color:var(--muted)!important}
+:root[data-theme="light"] .sidebar-link{color:var(--text)!important}
+:root[data-theme="light"] .sidebar-link:hover{background:var(--surface)!important}
+:root[data-theme="light"] .sidebar-link.active{background:var(--selected)!important;color:var(--text)!important;box-shadow:inset 3px 0 var(--accent)!important}
+:root[data-theme="light"] .sidebar-footer{border-top-color:var(--line)!important}
+:root[data-theme="light"] .sidebar-backdrop{background:rgba(16,42,67,.22)!important}
+:root[data-theme="light"] .tabs{background:var(--card)!important}
+:root[data-theme="light"] .tabs button{color:var(--muted)!important}
+:root[data-theme="light"] .tabs button.active{background:var(--selected)!important;color:var(--text)!important}
+
+/* Componentes que antes pintaban texto claro sobre superficies blancas. */
+:root[data-theme="light"] .brand-home-button *,
+:root[data-theme="light"] .topbar h1,
+:root[data-theme="light"] .topbar p{color:var(--text)!important}
+:root[data-theme="light"] .topbar p{opacity:.8}
+:root[data-theme="light"] .topbar .icon-action svg,
+:root[data-theme="light"] .topbar .sync-status svg{color:currentColor!important}
