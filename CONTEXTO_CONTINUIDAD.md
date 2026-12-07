@@ -1,3 +1,8 @@
+## V6.0.79beta — estado y decisiones
+- Histórico: filtros específicos por Ticket ID, Equipo ID, cliente/CID/contacto, equipo/modelo, técnico y fechas de entrada o salida (rango Desde/Hasta). Se combinan con búsqueda general y filtros de categoría, estado y origen.
+- Borrado: se permite eliminar un ticket aunque tenga pagos (incluidos anulados), con confirmación explícita de que se elimina también el historial de pagos y deja de contabilizarse; se registra la operación de borrado para sincronización.
+- Alcance: solo Sandbox; no se modificó Main ni Supabase. No hubo cambios de esquema.
+
 # CONTEXTO DE CONTINUIDAD — NEXUM
 **Última actualización:** 2026-12-05  
 **Repositorio:** `nexumapps/sandbox`  
