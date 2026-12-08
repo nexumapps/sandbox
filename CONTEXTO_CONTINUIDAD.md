@@ -448,3 +448,36 @@ En Android, la nueva vista de Contabilidad mostraba pagos como tarjetas independ
 - Se aplicaron correcciones específicas al modo claro para barra superior, menú lateral, textos, iconos, botones de sincronización y navegación. Posteriormente, el usuario probó `6.0.80beta` y comunicó que la versión le pareció muy buena.
 - Referencias actuales: `styles.css?v=124`, caché `nexum-v166`; la versión funcional continúa siendo `6.0.80beta`.
 - Solo Sandbox. Sin cambios en Main ni en el esquema/datos de Supabase.
+
+
+## 19. Auditoría previa a la versión estable 6.1.0 — 2026-12-08
+
+### Estado de repositorios
+- Sandbox permanece en 6.0.80beta; Main permanece en 6.0.16.
+- No se modificó el repositorio Main ni se realizaron operaciones en Supabase durante esta auditoría.
+- Los dos repositorios comparten el mismo proyecto Supabase (ywcrowviufbioeqixwrq) y el mismo endpoint de autenticación. No se encontró una URL de backend exclusiva de Main que deba preservarse.
+- La carpeta completa nexum_taller_dev/ tiene el mismo contenido (hashes coincidentes) en ambos repositorios. También coinciden sync-core.js, manifest.webmanifest, logotipos e iconos principales.
+- Main no contiene recursos exclusivos de identidad/configuración que deban sustituir a los de Sandbox. Sus diferencias en app.js e index.html corresponden a la versión funcional antigua: estados, formularios, Histórico, Contabilidad, estilos y recursos anteriores.
+- Main no contiene payments-core.js, payments-ui.js ni el directorio de pruebas del código principal. Sandbox sí los contiene.
+- Sandbox conserva además documentación propia (CONTEXTO_CONTINUIDAD.md, PAYMENTS_DESIGN.md, SANDBOX_NOTES.md) y el flujo de validación automatizada. No deben copiarse sobre Main archivos de desarrollo/configuración sin necesidad.
+
+### Correcciones de preparación realizadas solo en Sandbox
+- Se corrigió el rótulo estático de versión de respaldo sin conexión en index.html: ahora muestra V6.0.80beta, coherente con APP_VERSION y version.txt. Antes mostraba V6.0.77beta.
+- Se actualizaron tests/backup-identity-contract.test.cjs y tests/payment-ledger-contract.test.cjs para que no dependan de números antiguos de versión, referencias de recursos o caché. La prueba de identidad ahora comprueba que APP_VERSION, version.txt, el rótulo offline, las referencias JS/CSS y el service worker estén alineados.
+- Se amplió .github/workflows/backup-identity-guard.yml para comprobar sintaxis de los módulos principales y ejecutar los contratos de identidad, integración del libro de pagos y pruebas unitarias del núcleo de pagos.
+- Ejecución GitHub Actions: workflow Sandbox application contracts, run 48063524258, commit ccc3f75a5580b3a9c6214bee91af60bf5ec68b56; resultado success. Pasaron los pasos de sintaxis, contrato de identidad, contrato de pagos y pruebas del núcleo de pagos.
+- Estos cambios no alteraron reglas de negocio, datos, esquema ni versión funcional de la aplicación.
+
+### Revisión funcional para promoción
+- El código Sandbox incluye los estados finales Pendiente de pago, Entregado / Conforme, Cancelado, Devuelto y Derivado; Main no reconoce todavía Pendiente de pago.
+- El libro de pagos está integrado en el payload del ticket y usa los módulos payments-core.js y payments-ui.js; ambos deben promoverse junto con app.js, index.html y sw.js.
+- Contabilidad usa cobros confirmados por fecha de pago, conserva anulaciones en auditoría y no genera movimientos ECN duplicados.
+- La sincronización de Sandbox incorpora bloqueo de ejecución concurrente, protección de envío automático con bandeja vacía y tratamiento de conflictos que incluyen pagos. Main conserva una implementación anterior y no debe convivir con el nuevo formato de payload después de la promoción.
+- Los contratos automatizados verifican estructura y reglas de integración; no sustituyen pruebas E2E reales con dos dispositivos ni una comprobación visual en GitHub Pages.
+
+### Preparación estable 6.1.0 — pendiente
+1. Completar revisión de todos los archivos desplegables y del inventario de recursos estáticos, confirmando qué elementos se copian y cuáles se conservan por identidad de entorno.
+2. Preparar una rama/paquete de promoción que traslade el código funcional validado de Sandbox sin introducir cambios adicionales durante la copia.
+3. Verificar referencias de recursos, caché PWA, fallback offline, documentación de versión y pruebas automatizadas para 6.1.0.
+4. Antes de cualquier publicación, presentar al usuario el diff final, los archivos afectados, las pruebas realizadas y los límites de validación.
+5. No actualizar Main, publicar 6.1.0 ni modificar Supabase hasta contar con autorización explícita del usuario.
