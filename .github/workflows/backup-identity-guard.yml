@@ -1,23 +1,29 @@
-name: Sandbox backup identity guard
+name: Sandbox application contracts
 
 on:
   push:
     paths:
       - 'app.js'
       - 'index.html'
+      - 'styles.css'
       - 'sw.js'
       - 'version.txt'
+      - 'payments-core.js'
+      - 'payments-ui.js'
       - 'CHANGELOG.md'
-      - 'tests/backup-identity-contract.test.cjs'
+      - 'tests/**'
       - '.github/workflows/backup-identity-guard.yml'
   pull_request:
     paths:
       - 'app.js'
       - 'index.html'
+      - 'styles.css'
       - 'sw.js'
       - 'version.txt'
+      - 'payments-core.js'
+      - 'payments-ui.js'
       - 'CHANGELOG.md'
-      - 'tests/backup-identity-contract.test.cjs'
+      - 'tests/**'
       - '.github/workflows/backup-identity-guard.yml'
   workflow_dispatch:
 
@@ -25,12 +31,22 @@ permissions:
   contents: read
 
 jobs:
-  backup-identity-contract:
+  application-contracts:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check backup identity contract
+      - name: Syntax checks
+        run: |
+          node --check app.js
+          node --check sync-core.js
+          node --check payments-core.js
+          node --check payments-ui.js
+      - name: Backup identity contract
         run: node tests/backup-identity-contract.test.cjs
+      - name: Payment ledger integration contract
+        run: node tests/payment-ledger-contract.test.cjs
+      - name: Payment core tests
+        run: node tests/payments-core.test.cjs
