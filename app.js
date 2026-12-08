@@ -1,3 +1,4 @@
+// V6.1.0: publicación estable de las funciones validadas en Sandbox 6.0.80beta.
 // V6.0.76beta: impedir ciclos de autoenvío cuando la bandeja no tiene operaciones pendientes.
 // V6.0.75beta: bloqueo single-flight antes del refresco de sesión y agrupación de eventos de autoenvío.
 // V6.0.74beta: Contabilidad vuelve a tarjetas por ticket; pagos agrupados y detalle desde Examinar.
@@ -14,7 +15,7 @@
 // V6.0.69beta: identificar el taller en las copias y bloquear restauraciones entre talleres.
 // V6.0.70beta: impedir exportaciones operativas si no hay un taller asignado.
 // V6.0.79beta: filtros específicos en Histórico y borrado confirmado de tickets con historial de pagos.
-const APP_VERSION="6.0.80beta";
+const APP_VERSION="6.1.0";
 // V6.0-dev-v69: ficha compacta con fecha y equipo/cliente separados, métricas financieras repartidas a todo el ancho y técnico abreviado junto a la acción.
 // V6.0-dev-v66: el ticket ID ocupa toda la fila superior de la tarjeta económica y admite saltos de línea en IDs largos.
 // V6.0-dev-v65: mostrar el técnico responsable en la lista de Contabilidad y en su ficha económica sin alterar los datos económicos.
