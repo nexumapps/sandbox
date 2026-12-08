@@ -1,3 +1,7 @@
+## V6.1.1beta — fecha del pago inicial
+- El pago inicial toma la Fecha de salida del ticket cuando existe; si no existe, conserva la fecha actual.
+- Añade una comprobación automática para evitar regresiones en esta regla.
+
 ## V6.1.0 — publicación estable
 - Consolida en Main y Sandbox las funciones validadas hasta Sandbox 6.0.80beta.
 - Incorpora el historial de pagos integrado en los tickets, los estados financieros y la vista agrupada de Contabilidad.
