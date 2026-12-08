@@ -1,3 +1,8 @@
+## V6.2.0 — corrección de fecha del pago inicial
+- El pago inicial toma la Fecha de salida del ticket cuando está informada, en lugar de usar la fecha actual.
+- Si el ticket no tiene Fecha de salida, el pago inicial conserva la fecha actual.
+- Incluye prueba automática de contrato para esta regla.
+
 ## V6.1.1beta — fecha del pago inicial
 - El pago inicial toma la Fecha de salida del ticket cuando existe; si no existe, conserva la fecha actual.
 - Añade una comprobación automática para evitar regresiones en esta regla.
