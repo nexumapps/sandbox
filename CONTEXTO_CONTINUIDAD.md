@@ -1,3 +1,61 @@
+# ESTADO VIGENTE Y OBJETIVOS — 2026-12-08
+
+> Esta sección prevalece sobre las listas de pendientes antiguas de las secciones históricas. Las secciones 11 en adelante documentan lo que ocurrió en cada versión; sus pendientes reflejan el estado de aquel momento, no necesariamente el actual.
+
+## Resumen del estado actual
+- Repositorio de trabajo: `nexumapps/sandbox`, rama `main`.
+- Versión actual del código: `6.0.80beta`; `version.txt` e índice visible coinciden.
+- Recursos: `app.js?v=151`, `styles.css?v=124`, caché del service worker `nexum-v166`.
+- Últimos cambios: filtros simplificados del Histórico, alineación y colores de sus casillas según la paleta; correcciones específicas del modo claro en barra superior y menú lateral.
+- NEXUM ONE Main no se ha actualizado. Sandbox y Main siguen compartiendo el proyecto y los datos de Supabase.
+- La migración histórica de pagos de 221 tickets de NEXUM ONE/ZERO sí modificó registros de Supabase, con autorización expresa y auditoría. No confundirla con los cambios de interfaz de las versiones posteriores, que no alteraron el esquema ni los datos.
+- No se ha confirmado aquí el despliegue efectivo de GitHub Pages de la versión actual.
+
+## Objetivos y estado de cumplimiento
+
+| Objetivo | Estado | Resultado / lo que queda |
+|---|---|---|
+| Libro de pagos por ticket | Implementado | Pagos parciales, saldo, corrección/anulación auditada, pago inicial e historial. |
+| Contabilizar ingresos por cobro real | Implementado | Se reconoce cada pago confirmado por su fecha; anulados visibles pero excluidos. |
+| Mantener separados pagos de tickets y movimientos ECN | Implementado | Los pagos no crean movimientos ECN ficticios. |
+| Presentación de Contabilidad agrupada por ticket | Implementado y revisado por el usuario | Tarjeta por ticket, «Examinar», detalle de pagos y acceso al Histórico. |
+| Filtros de Contabilidad | Implementado y confirmado por el usuario | Período personalizado, moneda y tipo; el período también delimita indicadores. |
+| Corregir el precio final frente a pagos | Implementado | No permite reducir el precio por debajo de lo ya cobrado. |
+| Incluir «Pendiente de pago» en Estadísticas | Implementado en código | Falta validación visual final de la pantalla de Estadísticas. |
+| Evitar sincronización repetitiva | Corregido y confirmado por el usuario | Se detuvo el ciclo de autoenvío sin operaciones pendientes; se conserva pull periódico y envío de cambios reales. |
+| Simplificar textos y añadir ayudas «?» | Implementado | Falta una revisión visual general para detectar textos o ayudas que aún deban ajustarse. |
+| Búsqueda y filtros del Histórico | Implementados | Un buscador; alcance «cualquier dato» o varios campos; categoría, estado y origen multiselección; período y fecha de entrada/salida. |
+| Alineación y color de filtros del Histórico | Corregidos y confirmados por el usuario | Casillas alineadas y controles adaptados a la paleta activa. |
+| Modo claro | Correcciones parciales aplicadas | Barra superior, menú lateral, navegación y algunos controles adaptados; falta la comprobación visual del usuario y revisar otros elementos blancos sobre blanco. |
+| Borrado de tickets con pagos | Implementado con advertencia | Se permite borrar el ticket; la confirmación informa que también desaparece su historial de pagos y su registro contable. |
+| Migración de pagos históricos | Completada | 221 tickets migrados; 11 tickets sin precio válido quedaron excluidos. Auditoría registrada. |
+| Exportación/importación JSON con pagos | Implementada en el modelo existente; prueba integral pendiente | Verificar copia, restauración e integridad del historial/auditoría. |
+| Compatibilidad de Main con pagos y «Pendiente de pago» | Pendiente crítico | Main debe actualizarse y validarse antes de sincronizar productivamente estados nuevos entre ambas versiones. |
+| Sincronización real entre dos dispositivos | Pendiente de prueba integral | Probar pagos distintos, edición concurrente del mismo pago y conflictos con otros campos, en entorno aislado. |
+| Pruebas integrales de cálculos | Pendiente | Verificar margen, devoluciones, CUP/USD y tasas por pago con casos controlados. |
+| Validación completa Android/móvil y despliegue | Pendiente | Confirmar versión servida, pantallas y flujos principales en la instalación real. |
+
+## Próximos trabajos — orden recomendado
+1. Terminar la validación visual de `6.0.80beta`: modo claro, barra superior, menú lateral, elementos de contraste y filtros del Histórico.
+2. Hacer una pasada funcional en Android por Histórico, Contabilidad, Estadísticas y pagos; registrar cualquier fallo concreto.
+3. Ejecutar formalmente las pruebas automatizadas actuales y revisar sintaxis después de los últimos cambios.
+4. Probar exportación/restauración JSON con pagos y auditoría.
+5. Validar cálculos de margen, devoluciones y conversión de monedas/tasas con datos de prueba.
+6. Preparar y validar la actualización de NEXUM ONE Main. Antes de eso, mantener la precaución con los datos compartidos.
+7. Probar sincronización entre dos dispositivos en un entorno aislado.
+8. Confirmar el despliegue de GitHub Pages y la versión realmente recibida por el dispositivo.
+
+## Reglas vigentes
+- Sandbox primero. No modificar Main sin autorización expresa.
+- No modificar esquema ni datos de Supabase sin explicar el impacto y obtener autorización expresa.
+- Main y Sandbox comparten actualmente proyecto/datos de Supabase; los cambios de código en Sandbox no aíslan los datos.
+- No activar sincronización productiva de estados/pagos nuevos hasta resolver la compatibilidad de Main.
+- No afirmar que una prueba, despliegue o validación visual pasó si no se comprobó.
+- El borrado de un ticket con pagos es destructivo: elimina también el historial de pagos asociado. La confirmación debe advertirlo claramente.
+- Mantener intactas las reglas económicas descritas en la sección 8.
+
+---
+
 ## V6.0.80beta — filtros de Histórico revisados
 - Un único buscador; selector permite buscar en cualquier dato o en varios campos simultáneamente. Se retiraron los campos individuales.
 - Categoría, estado y origen son filtros de selección múltiple.
@@ -10,10 +68,10 @@
 - Alcance: solo Sandbox; no se modificó Main ni Supabase. No hubo cambios de esquema.
 
 # CONTEXTO DE CONTINUIDAD — NEXUM
-**Última actualización:** 2026-12-05  
+**Última actualización:** 2026-12-08  
 **Repositorio:** `nexumapps/sandbox`  
 **Rama:** `main`  
-**Versión registrada en el código:** `6.0.72beta`
+**Versión registrada en el código:** `6.0.80beta`
 
 > Este documento sirve para retomar el trabajo en otro chat o sesión. Antes de modificar código o datos, comprobar el estado real del repositorio y contrastarlo con este registro. Las tareas marcadas como pendientes no deben darse por realizadas.
 
@@ -29,14 +87,11 @@
 ## 2. Estado actual
 
 - PR #2 (`feature/historial-pagos-tickets`) fue integrado mediante squash en `main`.
-- Versión: `6.0.72beta`.
-- `version.txt`, `APP_VERSION` en `app.js` y título de `index.html` quedaron en `6.0.72beta`.
-- Service worker: caché `nexum-v153`.
-- Después de integrar el PR se hizo una corrección CSS en `styles.css`: el panel de saldo de pagos utiliza `var(--bg)` en lugar del token inexistente `var(--soft)`. No se afirma que el token `--soft` haya sido eliminado de todo el CSS.
-- NEXUM ONE Main no fue modificado.
-- No se modificó el esquema ni los datos de Supabase.
-- El despliegue efectivo de GitHub Pages no fue comprobado.
-- No se realizó todavía una prueba visual completa en navegador o Android.
+- Versión actual: `6.0.80beta`.
+- `version.txt` y título visible de `index.html` indican `6.0.80beta`; la referencia de JavaScript es `app.js?v=151`, CSS `styles.css?v=124` y caché del service worker `nexum-v166`.
+- Los cambios recientes de filtros y modo claro se limitaron a Sandbox. No se modificó NEXUM ONE Main.
+- Las correcciones de interfaz de estas versiones no modificaron el esquema ni los datos de Supabase. La migración histórica de 221 tickets fue una operación separada, autorizada y auditada (ver sección 17).
+- El despliegue efectivo de GitHub Pages y la validación visual completa de la versión actual siguen pendientes.
 
 ## 3. Cambios implementados: registro de pagos por ticket
 
@@ -75,7 +130,7 @@ El historial se incluye en el payload del ticket y en las copias JSON existentes
 - Se pueden corregir o anular pagos; ambas acciones dejan auditoría. No se borran pagos físicamente.
 - Los pagos anulados siguen visibles, pero no cuentan como ingreso.
 - No se permite registrar un importe superior al saldo pendiente.
-- No se permite eliminar un ticket que tenga registros de pago, incluso si están anulados. La protección también se aplica a eliminaciones remotas.
+- Desde V6.0.79beta sí se permite eliminar un ticket con pagos, incluso si hay pagos anulados. La confirmación advierte que se elimina también el historial económico y la operación se encola para sincronización. Es una eliminación destructiva del ticket y de sus pagos.
 - La confirmación de restablecimiento total informa del número de operaciones de pago asociadas antes de eliminar los datos.
 - El historial de pagos se muestra en el detalle del ticket en cualquier estado.
 - Los tickets antiguos sin seguimiento no reciben pagos supuestos: se informa que su historial previo no fue registrado y se permite activar el seguimiento indicando explícitamente importe recibido y fecha.
@@ -132,25 +187,9 @@ No se realizó:
 - Validación de despliegue de GitHub Pages.
 - Prueba con datos productivos ni migración masiva de tickets históricos.
 
-## 7. Tareas pendientes — orden recomendado
+## 7. Registro histórico de tareas iniciales
 
-### Prioridad 1: validar Sandbox sin riesgo para los datos reales
-1. Confirmar el estado del despliegue de GitHub Pages para `nexumapps/sandbox` y verificar que la aplicación sirve `6.0.72beta`.
-2. Ejecutar la aplicación en navegador y en Android: alta de ticket, detalle, diálogo de pago, corrección, anulación, filtros contables y navegación al Histórico.
-3. Probar el flujo contable con datos de prueba aislados: por ejemplo, Precio Final 1000, cobro inicial 100, segundo cobro 500 y pago final 400. Verificar fechas, saldo, estado y totales.
-4. Probar ticket antiguo sin seguimiento: activar con importe histórico real y fecha correcta; verificar que el ingreso heredado no se duplique ni desaparezca incorrectamente.
-5. Verificar la exportación e importación de una copia JSON con pagos e historial de auditoría.
-6. Probar conflictos de sincronización en entorno aislado: pagos distintos, mismo pago editado en dos dispositivos y cambios concurrentes en otros campos. No usar datos compartidos reales para esta prueba.
-
-### Prioridad 2: compatibilidad de Main y datos compartidos
-7. Diseñar la actualización correspondiente de NEXUM ONE Main para que reconozca `Pendiente de pago`, el libro de pagos, la contabilidad por cobro y las reglas de sincronización.
-8. Antes de desplegar Main, comprobar compatibilidad de versiones y hacer un plan de reversión.
-9. No activar el uso productivo sincronizado de pagos/estado nuevo hasta que ambas versiones sean compatibles o exista separación efectiva de datos.
-
-### Prioridad 3: revisión funcional y documental
-10. Revisar con pruebas reales los cálculos de margen, devoluciones y conversión de monedas/tasas por pago.
-11. Revisar accesibilidad y presentación en pantallas móviles, especialmente el diálogo y las filas de historial.
-12. Mantener este documento actualizado después de cada cambio importante: versión, commit/PR, archivos modificados, pruebas, riesgos y tareas pendientes.
+La lista original de tareas de validación quedó superada por el estado vigente de la sección inicial. Los pendientes actuales y su orden están consolidados allí. Esta sección se conserva como referencia histórica de la planificación inicial.
 
 ## 8. Decisiones de negocio que no deben cambiarse accidentalmente
 
@@ -160,7 +199,7 @@ No se realizó:
 - No contar Precio Final repetidamente como ingreso: los ingresos se reconocen por cada cobro y su fecha.
 - Anular un cobro no lo convierte en ingreso.
 - Los tickets históricos sin precio no se consideran automáticamente deudores ni pagados: pueden corresponder a garantías, favores o trabajos sin cargo.
-- Los tickets con pagos conservan su historial; no se eliminan permanentemente.
+- Las operaciones de pago no se borran individualmente: se corrigen o anulan dejando auditoría. Sin embargo, eliminar el ticket completo desde V6.0.79beta elimina también su historial de pagos, tras una confirmación explícita.
 - Los pagos de tickets no generan movimientos ECN independientes.
 - Los movimientos ECN manuales siguen siendo una categoría separada.
 - El historial de pagos debe poder consultarse en todos los estados del ticket.
@@ -177,7 +216,7 @@ Funciones/zonas relevantes para continuar la revisión:
 
 ## 10. Cómo retomar en un chat nuevo
 
-Comenzar leyendo este archivo y `PAYMENTS_DESIGN.md`. Después comprobar la rama `main`, `version.txt`, el estado de los archivos y los últimos commits. Preguntar o confirmar qué tarea pendiente desea abordar el usuario. No repetir la implementación ya integrada ni asumir que las tareas de validación están completas.
+Comenzar por la sección «Estado vigente y objetivos» de este archivo. Después comprobar la rama `main`, `version.txt`, los recursos y los últimos commits. No repetir implementaciones ya integradas ni dar por completadas pruebas que figuren pendientes.
 
 
 ## 11. Auditoría integral de integración — 2026-12-05
@@ -333,3 +372,27 @@ En Android, la nueva vista de Contabilidad mostraba pagos como tarjetas independ
 - Archivos: `index.html`, `sw.js`, `CHANGELOG.md`, `CONTEXTO_CONTINUIDAD.md`.
 - Versión visible: 6.0.78beta; recursos `app.js?v=149`, `styles.css?v=119`, caché `nexum-v159`.
 - Pendiente de comprobación visual en Android.
+
+
+## 17. Migración histórica de pagos — 2026-12-05
+
+- Se migraron 221 tickets liquidados elegibles: 220 de NEXUM ONE y 1 de NEXUM ZERO.
+- Se creó un pago histórico confirmado por ticket, usando la fecha de salida, el precio y la moneda/tasa correspondiente.
+- 11 tickets con precio cero o ausente quedaron excluidos y sin cambios.
+- Se actualizaron los payloads de los tickets, sus versiones y se insertaron 221 eventos en `nexum_sync_changes`; no se crearon operaciones ficticias en `nexum_sync_operations`.
+- Auditoría registrada en `public.nexum_admin_audit_log`, ID 86, acción `ticket.historical_payment_migration_option_a`.
+- Verificaciones registradas: 221 pagos migrados, un pago por ticket, sin discrepancias de fecha/importe/tasa y sin tickets elegibles pendientes de migración.
+- Totales: NEXUM ONE, 438.550 CUP y 312 USD; NEXUM ZERO, 1.000 CUP.
+- No se modificó el esquema de Supabase, no se alteraron precios ni estados de los tickets y no se generaron movimientos ECN.
+- Esta migración sí modificó datos productivos compartidos y fue autorizada expresamente por el usuario. No debe confundirse con las posteriores modificaciones de interfaz en Sandbox.
+
+## 18. Filtros del Histórico y correcciones visuales — 2026-12-08 (V6.0.80beta)
+
+- Se consolidó el Histórico en un solo buscador con alcance «Cualquier dato» o selección múltiple de campos. Los campos individuales de búsqueda fueron retirados.
+- Categoría, origen y estado son filtros de selección múltiple.
+- Los períodos siguen el mecanismo de Contabilidad: hoy, últimos 7/30 días, mes actual/anterior y rango personalizado; se puede elegir fecha de entrada o de salida.
+- Se corrigió la alineación vertical de las casillas con sus descripciones.
+- Los controles múltiples y las casillas utilizan variables de tema/paleta en lugar de fondos blancos fijos. El usuario confirmó que la alineación y los colores de esos controles quedaron bien.
+- Se aplicaron correcciones específicas al modo claro para barra superior, menú lateral, textos, iconos, botones de sincronización y navegación. Estas últimas correcciones aún esperan validación visual del usuario.
+- Referencias actuales: `styles.css?v=124`, caché `nexum-v166`; la versión funcional continúa siendo `6.0.80beta`.
+- Solo Sandbox. Sin cambios en Main ni en el esquema/datos de Supabase.
