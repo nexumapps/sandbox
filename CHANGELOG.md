@@ -1,3 +1,10 @@
+## V6.1.0 — publicación estable
+- Consolida en Main y Sandbox las funciones validadas hasta Sandbox 6.0.80beta.
+- Incorpora el historial de pagos integrado en los tickets, los estados financieros y la vista agrupada de Contabilidad.
+- Incluye filtros de Contabilidad e Histórico, búsqueda por cualquier dato y filtros múltiples.
+- Mantiene las correcciones de sincronización, edición, garantías, paletas y modo claro validadas en Sandbox.
+- Conserva la trazabilidad de pagos y las reglas de identidad de cada taller.
+
 ## V6.0.80beta — simplificación de filtros del Histórico
 - Un solo buscador con selector de alcance: cualquier dato o selección múltiple de campos.
 - Categoría, estado y origen pasan a filtros de selección múltiple.
