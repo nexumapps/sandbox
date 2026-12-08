@@ -11,7 +11,17 @@ const changelog = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
 
 const appVersion = app.match(/const APP_VERSION="([^"]+)"/)?.[1];
 assert.equal(appVersion, version, 'APP_VERSION debe coincidir con version.txt');
-assert.equal(version, '6.0.71beta');
+
+const htmlVersion = html.match(/id="appVersion" class="brand-version">(V[^<]+)<\/small>/)?.[1];
+assert.equal(htmlVersion, `V${version}`, 'La versión de respaldo sin conexión debe coincidir con version.txt');
+
+const appRef = html.match(/app\.js\?v=(\d+)/)?.[1];
+const cssRef = html.match(/styles\.css\?v=(\d+)/)?.[1];
+assert.ok(appRef, 'index.html debe declarar una referencia versionada de app.js');
+assert.ok(cssRef, 'index.html debe declarar una referencia versionada de styles.css');
+assert.ok(sw.includes(`nexum-v`), 'Debe existir una caché versionada');
+assert.ok(sw.includes(`app.js?v=${appRef}`), 'La caché debe usar la misma referencia de app.js que index.html');
+assert.ok(sw.includes(`styles.css?v=${cssRef}`), 'La caché debe usar la misma referencia de styles.css que index.html');
 
 const exportStart = app.indexOf('$("backupBtn").onclick=');
 const restoreStart = app.indexOf('$("restoreBtn").onclick=', exportStart);
@@ -26,16 +36,10 @@ assert.match(exportHandler, /return\}/, 'El bloqueo debe terminar el manejador a
 const restoreHandler = app.slice(restoreStart);
 assert.match(restoreHandler, /p\.workshop\.id==="__unassigned__"/, 'Restauración debe rechazar backups sin identidad verificable');
 assert.match(restoreHandler, /p\.workshop\.id!==ACTIVE_WORKSHOP_CONTEXT/, 'Restauración debe rechazar otro taller');
-assert.match(html, /NEXUM — Taller · V6\.0\.71beta/);
-assert.match(html, /id="appVersion" class="brand-version">V6\.0\.71beta<\/small>/, 'La versión de respaldo sin conexión debe coincidir con version.txt');
-assert.match(html, /app\.js\?v=142/);
-assert.match(sw, /nexum-v152/);
-assert.match(sw, /app\.js\?v=142/);
-assert.match(changelog, /V6\.0\.71beta — mostrar correctamente el rol de Administrador Global/);
-
-console.log('PASS: versión, exportación con taller asignado, bloqueo de restauración cruzada y caché PWA.');
 
 assert.ok(app.includes('functions/v1/nexum-global-admin'));
 assert.match(app, /action:"list_global_admins"/);
 assert.match(app, /globalAdmin\?"Administrador Global"/);
-assert.match(changelog, /V6\.0\.71beta — mostrar correctamente el rol de Administrador Global/);
+assert.match(changelog, /mostrar correctamente el rol de Administrador Global/i);
+
+console.log('PASS: versión, recursos PWA, exportación con taller asignado y bloqueo de restauración cruzada.');
