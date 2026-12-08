@@ -9,7 +9,7 @@
 - Últimos cambios: filtros simplificados del Histórico, alineación y colores de sus casillas según la paleta; correcciones específicas del modo claro en barra superior y menú lateral.
 - NEXUM ONE Main no se ha actualizado. Sandbox y Main siguen compartiendo el proyecto y los datos de Supabase.
 - La migración histórica de pagos de 221 tickets de NEXUM ONE/ZERO sí modificó registros de Supabase, con autorización expresa y auditoría. No confundirla con los cambios de interfaz de las versiones posteriores, que no alteraron el esquema ni los datos.
-- No se ha confirmado aquí el despliegue efectivo de GitHub Pages de la versión actual.
+- El usuario probó `6.0.80beta` y comunicó que la versión funciona muy bien. Esta es una validación general del usuario; no equivale a una prueba automatizada ni confirma por sí sola el despliegue de GitHub Pages.
 
 ## Objetivos y estado de cumplimiento
 
@@ -26,7 +26,7 @@
 | Simplificar textos y añadir ayudas «?» | Implementado | Falta una revisión visual general para detectar textos o ayudas que aún deban ajustarse. |
 | Búsqueda y filtros del Histórico | Implementados | Un buscador; alcance «cualquier dato» o varios campos; categoría, estado y origen multiselección; período y fecha de entrada/salida. |
 | Alineación y color de filtros del Histórico | Corregidos y confirmados por el usuario | Casillas alineadas y controles adaptados a la paleta activa. |
-| Modo claro | Correcciones parciales aplicadas | Barra superior, menú lateral, navegación y algunos controles adaptados; falta la comprobación visual del usuario y revisar otros elementos blancos sobre blanco. |
+| Modo claro | Aplicado y aceptado en la versión probada | Se corrigieron barra superior, menú lateral, textos, iconos y navegación. El usuario probó `6.0.80beta` y valoró muy bien el resultado general. Corregir cualquier detalle adicional solo si aparece en nuevas pruebas. |
 | Borrado de tickets con pagos | Implementado con advertencia | Se permite borrar el ticket; la confirmación informa que también desaparece su historial de pagos y su registro contable. |
 | Migración de pagos históricos | Completada | 221 tickets migrados; 11 tickets sin precio válido quedaron excluidos. Auditoría registrada. |
 | Exportación/importación JSON con pagos | Implementada en el modelo existente; prueba integral pendiente | Verificar copia, restauración e integridad del historial/auditoría. |
@@ -36,14 +36,15 @@
 | Validación completa Android/móvil y despliegue | Pendiente | Confirmar versión servida, pantallas y flujos principales en la instalación real. |
 
 ## Próximos trabajos — orden recomendado
-1. Terminar la validación visual de `6.0.80beta`: modo claro, barra superior, menú lateral, elementos de contraste y filtros del Histórico.
-2. Hacer una pasada funcional en Android por Histórico, Contabilidad, Estadísticas y pagos; registrar cualquier fallo concreto.
-3. Ejecutar formalmente las pruebas automatizadas actuales y revisar sintaxis después de los últimos cambios.
-4. Probar exportación/restauración JSON con pagos y auditoría.
-5. Validar cálculos de margen, devoluciones y conversión de monedas/tasas con datos de prueba.
-6. Preparar y validar la actualización de NEXUM ONE Main. Antes de eso, mantener la precaución con los datos compartidos.
+1. Preparar la publicación estable `6.1.0` en Main a partir del código validado de Sandbox `6.0.80beta`, siguiendo el protocolo de publicación descrito en la sección «Protocolo de versiones y publicación».
+2. Auditar las diferencias entre ambos repositorios y preservar la identidad/configuración de Main; no copiar a ciegas ni publicar hasta terminar la revisión.
+3. Comprobar compatibilidad de Main con pagos, `Pendiente de pago`, Contabilidad y sincronización, teniendo presente que ambos entornos comparten Supabase.
+4. Ejecutar formalmente las pruebas automatizadas actuales y revisar sintaxis después de los últimos cambios.
+5. Probar exportación/restauración JSON con pagos y auditoría.
+6. Validar cálculos de margen, devoluciones y conversión de monedas/tasas con datos de prueba.
 7. Probar sincronización entre dos dispositivos en un entorno aislado.
 8. Confirmar el despliegue de GitHub Pages y la versión realmente recibida por el dispositivo.
+9. Después de establecer `6.1.0` en ambos repositorios, comenzar las mejoras pendientes de Estadísticas y Contabilidad en Sandbox.
 
 ## Reglas vigentes
 - Sandbox primero. No modificar Main sin autorización expresa.
@@ -55,6 +56,57 @@
 - Mantener intactas las reglas económicas descritas en la sección 8.
 
 ---
+
+
+## Protocolo de versiones y publicación — regla acordada el 2026-12-08
+
+### Función de cada repositorio
+- **Sandbox** es el entorno de desarrollo, pruebas y validación. No es una edición funcional distinta ni una rama que deba acumular cambios exclusivos después de cada publicación.
+- **Main** es la versión estable de uso.
+- Se desarrolla y corrige primero en Sandbox. Cuando el usuario valida la versión, se copia a Main el código y los recursos correspondientes, sin introducir cambios funcionales adicionales durante la publicación.
+- Después de publicar, **Sandbox y Main deben quedar iguales en código funcional y versión**. Sandbox se convierte en la base limpia del siguiente ciclo de desarrollo.
+- No conservar divergencias intencionales entre ambos repositorios. Si existe algún archivo o configuración propia de cada entorno (por ejemplo, identidad, URL o ajustes de despliegue), debe preservarse y documentarse; la equivalencia funcional no autoriza sobrescribir esa configuración.
+
+### Convención de numeración
+- **Main:** versiones estables con formato `X.Y.0`.
+- **Sandbox:** versiones beta con formato `X.Y.Zbeta`, incrementando `Z` durante el ciclo de pruebas.
+- Al cerrar un ciclo, la versión validada de Sandbox se publica en Main con el siguiente número menor estable (`X.(Y+1).0`). Luego ambos repositorios quedan en esa misma versión estable.
+- El siguiente cambio de desarrollo comienza en Sandbox como `X.(Y+1).1beta`; las siguientes betas incrementan el último número.
+- Ejemplo acordado:
+  | Momento | Sandbox | Main |
+  |---|---|---|
+  | Estado previo a la primera publicación | `6.0.80beta` | `6.0.16` |
+  | Primera publicación estable | `6.1.0` | `6.1.0` |
+  | Siguiente ciclo de pruebas | `6.1.1beta` | `6.1.0` |
+  | Segunda publicación estable | `6.2.0` | `6.2.0` |
+- La versión debe coincidir en `APP_VERSION`, `version.txt`, título/versión visible y metadatos de recursos/caché del service worker. Las referencias de caché se incrementan según corresponda para evitar que los dispositivos sigan cargando archivos antiguos.
+
+### Reglas de publicación
+1. No publicar una beta ni asignar una versión estable a Main antes de que el usuario haya validado la versión de Sandbox.
+2. Antes de copiar, comparar repositorios y separar diferencias funcionales de configuración propia de cada entorno. No hacer una sobrescritura indiscriminada.
+3. Copiar a Main el conjunto validado de código y recursos; actualizar únicamente los metadatos necesarios para identificar la versión estable y preservar las configuraciones específicas de Main.
+4. Al terminar, sincronizar Sandbox con el mismo contenido funcional y versión estable de Main. Verificar igualdad de los archivos funcionales relevantes.
+5. La promoción de código no implica migraciones, cambios de esquema ni modificaciones de datos de Supabase. Cualquier operación de datos requiere evaluación de impacto y autorización expresa por separado.
+6. La publicación en Main requiere autorización expresa del usuario. La autorización para preparar/auditar una versión o actualizar este documento no equivale a permiso para publicar.
+7. Confirmar el despliegue y la versión servida antes de declarar completada la publicación.
+
+### Próxima promoción prevista
+- Versión candidata validada en Sandbox: `6.0.80beta`.
+- Versión estable prevista para Main: `6.1.0`.
+- Al finalizar la publicación, Sandbox también debe quedar en `6.1.0`; el siguiente trabajo beta empezará en `6.1.1beta`.
+- El usuario quiere abordar mejoras de **Estadísticas** y **Contabilidad**, pero primero desea dejar el código actual limpio, estable y sincronizado en ambos repositorios.
+
+### Auditoría inicial de Main registrada el 2026-12-08
+- Main (`nexumapps/nexumapps.github.io`, rama `main`) se encontró en `6.0.16`.
+- `version.txt`: SHA `afe8a169f3a4af79a31e43b781788f10bf8e7b25`.
+- `app.js`: SHA `df01bdd95abee416e3dfda82a4634e68c6b36a1a`; su encabezado indica cambios verificados en Sandbox hasta `6.0.68beta`.
+- `index.html`: SHA `0be5faa937163a26da43151d8cdd27e14fc82479`; referencia de estilos `styles.css?v=116`.
+- `styles.css`: SHA `ff87a2074a9b98d27ac27ebb2667c8e559c088cf`.
+- `sw.js`: SHA `be1049b36c663b0d67b22c759c1a3434e250d1ba`; caché `nexum-v151`, referencias CSS `v116` y JS `v141`.
+- `manifest.webmanifest`: SHA `1cbaf20e85e88ac5a4651211584ca4c80919ec20`.
+- Esta revisión preliminar demuestra que Main está por detrás de Sandbox; no constituye todavía una auditoría completa de todos los archivos ni de la compatibilidad.
+- No se modificó Main durante esta revisión. Tampoco se modificó Supabase.
+- Antes de publicar, revisar todos los archivos relevantes, incluidos módulos de sincronización, recursos, configuración del entorno y cualquier archivo propio de Main. Preservar su identidad de producción.
 
 ## V6.0.80beta — filtros de Histórico revisados
 - Un único buscador; selector permite buscar en cualquier dato o en varios campos simultáneamente. Se retiraron los campos individuales.
@@ -91,7 +143,7 @@
 - `version.txt` y título visible de `index.html` indican `6.0.80beta`; la referencia de JavaScript es `app.js?v=151`, CSS `styles.css?v=124` y caché del service worker `nexum-v166`.
 - Los cambios recientes de filtros y modo claro se limitaron a Sandbox. No se modificó NEXUM ONE Main.
 - Las correcciones de interfaz de estas versiones no modificaron el esquema ni los datos de Supabase. La migración histórica de 221 tickets fue una operación separada, autorizada y auditada (ver sección 17).
-- El despliegue efectivo de GitHub Pages y la validación visual completa de la versión actual siguen pendientes.
+- El usuario ya probó `6.0.80beta` y la valoró muy bien. La validación automatizada, la prueba integral entre dispositivos y la confirmación independiente del despliegue de GitHub Pages siguen siendo tareas distintas y pendientes.
 
 ## 3. Cambios implementados: registro de pagos por ticket
 
@@ -393,6 +445,6 @@ En Android, la nueva vista de Contabilidad mostraba pagos como tarjetas independ
 - Los períodos siguen el mecanismo de Contabilidad: hoy, últimos 7/30 días, mes actual/anterior y rango personalizado; se puede elegir fecha de entrada o de salida.
 - Se corrigió la alineación vertical de las casillas con sus descripciones.
 - Los controles múltiples y las casillas utilizan variables de tema/paleta en lugar de fondos blancos fijos. El usuario confirmó que la alineación y los colores de esos controles quedaron bien.
-- Se aplicaron correcciones específicas al modo claro para barra superior, menú lateral, textos, iconos, botones de sincronización y navegación. Estas últimas correcciones aún esperan validación visual del usuario.
+- Se aplicaron correcciones específicas al modo claro para barra superior, menú lateral, textos, iconos, botones de sincronización y navegación. Posteriormente, el usuario probó `6.0.80beta` y comunicó que la versión le pareció muy buena.
 - Referencias actuales: `styles.css?v=124`, caché `nexum-v166`; la versión funcional continúa siendo `6.0.80beta`.
 - Solo Sandbox. Sin cambios en Main ni en el esquema/datos de Supabase.
