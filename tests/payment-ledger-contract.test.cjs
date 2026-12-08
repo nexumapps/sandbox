@@ -30,6 +30,7 @@ assert.ok(sw.includes("./payments-core.js") && sw.includes("./payments-ui.js"));
 
 assert.ok(app.includes("function economyDisplayRows()"));
 assert.ok(app.includes("paymentHistoryMarkup(x)"));
+assert.ok(app.includes("fecha:x.fechaSalida||today(),cantidad:initialPaid"),"initial payment must use ticket exit date when available");
 assert.ok(app.includes("Total cobrado"));
 
 const runStart=app.indexOf("async function run(options={})");
