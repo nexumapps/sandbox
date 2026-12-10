@@ -59,3 +59,9 @@ assert.ok(app.includes("La fecha inicial no puede ser posterior a la fecha final
 assert.ok(app.includes("economyDateInPeriod(m.fecha)"));
 
 console.log("payment-ledger integration contract: OK");
+
+assert.ok(ui.includes('const activePayments=payments.filter(p=>p&&p.estado==="confirmado")'),"payment history must list only active confirmed payments");
+assert.ok(ui.includes('const annulledPayments=payments.filter(p=>p&&p.estado==="anulado")'),"annulled payments must remain available in audit");
+assert.ok(ui.includes("Anulaciones y auditoría"),"annulled payment audit must remain accessible separately");
+assert.ok(app.includes('p.estado==="confirmado"&&economyDateInPeriod(p.fecha)'),"accounting operations must exclude annulled payments");
+assert.ok(app.includes('p.estado==="confirmado").length:0'),"ticket operation count must exclude annulled payments");
