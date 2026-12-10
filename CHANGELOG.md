@@ -1,3 +1,8 @@
+## V6.2.1beta — operaciones activas y auditoría de pagos anulados
+- Los pagos anulados dejan de aparecer en la lista de cobros activos de Contabilidad y en el contador de operaciones.
+- En el historial del ticket, los cobros confirmados quedan separados de las anulaciones; estas últimas siguen disponibles en un apartado de auditoría.
+- Los importes anulados continúan excluidos de Total Pagado e ingresos, y el registro se conserva en el payload para mantener trazabilidad y sincronización.
+
 ## V6.2.0 — corrección de fecha del pago inicial
 - El pago inicial toma la Fecha de salida del ticket cuando está informada, en lugar de usar la fecha actual.
 - Si el ticket no tiene Fecha de salida, el pago inicial conserva la fecha actual.

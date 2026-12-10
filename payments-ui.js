@@ -6,12 +6,17 @@ function paymentHistoryMarkup(x){
  const P=window.NexumPayments,tracked=paymentTracked(x),paid=tracked?P.totalPaid(x):0,remaining=tracked?P.outstanding(x):Math.max(0,Number(x.precio||0));
  if(!tracked)return "<div class='card innercard payment-history'><h3>Historial de pagos</h3><p class='muted'>Este ticket es anterior al registro detallado de pagos. No se presume que el Precio final esté pagado ni pendiente: indica el importe histórico recibido para activar el historial.</p>"+(Number(x.precio||0)>0?"<div class='actions'><button class='primary' onclick=\"openTicketPayment('"+escAttr(x.ticketId)+"')\">Configurar historial de pagos</button></div>":"<p class='field-help'>Registra primero un Precio final si este servicio tuvo un cobro.</p>")+"</div>";
  const payments=Array.isArray(x.pagos)?x.pagos.slice().sort((a,b)=>String(a.fecha||"").localeCompare(String(b.fecha||""))):[];
- const rows=payments.length?payments.map(p=>{
+ const activePayments=payments.filter(p=>p&&p.estado==="confirmado");
+ const annulledPayments=payments.filter(p=>p&&p.estado==="anulado");
+ const renderEntry=(p,annulled)=>{
   const audit=Array.isArray(p.historial)&&p.historial.length?"<details class='payment-audit'><summary>Auditoría de esta operación</summary><ul>"+p.historial.map(h=>"<li>"+esc(h.accion||"Cambio")+" · "+esc(h.fecha||"")+(h.motivo?" · "+esc(h.motivo):"")+"</li>").join("")+"</ul></details>":"";
-  const actions=p.estado==="confirmado"?"<div class='actions'><button class='secondary' onclick=\"openTicketPayment('"+escAttr(x.ticketId)+"','"+escAttr(p.paymentId)+"')\">Corregir</button><button class='danger' onclick=\"annulTicketPayment('"+escAttr(x.ticketId)+"','"+escAttr(p.paymentId)+"')\">Anular</button></div>":"";
-  return "<div class='payment-entry "+(p.estado==="anulado"?"payment-annulled":"")+"'><div class='payment-entry-main'><div><b>"+esc(displayDate(p.fecha))+"</b><small>"+esc(p.origen==="saldo_inicial"?"Saldo inicial registrado":p.origen==="pago_inicial"?"Pago inicial":"Pago")+(p.notas?" · "+esc(p.notas):"")+(p.moneda==="CUP"?" · Tasa "+esc(p.tasa||"—")+" CUP/USD":"")+"</small></div><div class='payment-entry-amount'><b>"+Number(p.cantidad||0).toFixed(2)+" "+esc(p.moneda||x.moneda||"CUP")+"</b><small>"+(p.estado==="anulado"?"ANULADO":"Confirmado")+"</small></div></div>"+actions+audit+"</div>";
- }).join(""):"<p class='muted'>Todavía no hay pagos registrados.</p>";
- return "<div class='card innercard payment-history'><div class='payment-history-head'><h3>Historial de pagos</h3><span class='badge'>"+payments.length+" operación(es)</span></div><div class='detailgrid'><div class='detailitem'><small>Precio final</small><b>"+Number(x.precio||0).toFixed(2)+" "+esc(x.moneda||"CUP")+"</b></div><div class='detailitem'><small>Ya pagado</small><b>"+paid.toFixed(2)+" "+esc(x.moneda||"CUP")+"</b></div><div class='detailitem'><small>Pendiente</small><b class='"+(remaining>0?"payment-balance-due":"positive")+"'>"+remaining.toFixed(2)+" "+esc(x.moneda||"CUP")+"</b></div></div><div class='payment-entry-list'>"+rows+"</div>"+(remaining>0&&Number(x.precio||0)>0?"<div class='actions'><button class='primary' onclick=\"openTicketPayment('"+escAttr(x.ticketId)+"')\">＋ Pagar deuda</button></div>":"")+"</div>";
+  const actions=!annulled?"<div class='actions'><button class='secondary' onclick=\"openTicketPayment('"+escAttr(x.ticketId)+"','"+escAttr(p.paymentId)+"')\">Corregir</button><button class='danger' onclick=\"annulTicketPayment('"+escAttr(x.ticketId)+"','"+escAttr(p.paymentId)+"')\">Anular</button></div>":"";
+  const state=annulled?"ANULADO · "+String(p.motivoAnulacion||""):"Confirmado";
+  return "<div class='payment-entry "+(annulled?"payment-annulled":"")+"'><div class='payment-entry-main'><div><b>"+esc(displayDate(p.fecha))+"</b><small>"+esc(p.origen==="saldo_inicial"?"Saldo inicial registrado":p.origen==="pago_inicial"?"Pago inicial":"Pago")+(p.notas?" · "+esc(p.notas):"")+(p.moneda==="CUP"?" · Tasa "+esc(p.tasa||"—")+" CUP/USD":"")+"</small></div><div class='payment-entry-amount'><b>"+Number(p.cantidad||0).toFixed(2)+" "+esc(p.moneda||x.moneda||"CUP")+"</b><small>"+esc(state)+"</small></div></div>"+actions+audit+"</div>";
+ };
+ const rows=activePayments.length?activePayments.map(p=>renderEntry(p,false)).join(""):"<p class='muted'>No hay cobros activos registrados.</p>";
+ const annulledHistory=annulledPayments.length?"<details class='payment-annulled-history'><summary>Anulaciones y auditoría ("+annulledPayments.length+")</summary><div class='payment-entry-list'>"+annulledPayments.map(p=>renderEntry(p,true)).join("")+"</div></details>":"";
+ return "<div class='card innercard payment-history'><div class='payment-history-head'><h3>Historial de pagos</h3><span class='badge'>"+activePayments.length+" cobro(s) activo(s)</span></div><div class='detailgrid'><div class='detailitem'><small>Precio final</small><b>"+Number(x.precio||0).toFixed(2)+" "+esc(x.moneda||"CUP")+"</b></div><div class='detailitem'><small>Ya pagado</small><b>"+paid.toFixed(2)+" "+esc(x.moneda||"CUP")+"</b></div><div class='detailitem'><small>Pendiente</small><b class='"+(remaining>0?"payment-balance-due":"positive")+"'>"+remaining.toFixed(2)+" "+esc(x.moneda||"CUP")+"</b></div></div><div class='payment-entry-list'>"+rows+"</div>"+annulledHistory+(remaining>0&&Number(x.precio||0)>0?"<div class='actions'><button class='primary' onclick=\"openTicketPayment('"+escAttr(x.ticketId)+"')\">＋ Pagar deuda</button></div>":"")+"</div>";
 }
 function openTicketPayment(ticketId,paymentId=""){
  const x=data.find(a=>a.ticketId===ticketId);if(!x)return;
@@ -82,7 +87,7 @@ function saveTicketPayment(ticketId,paymentId=""){
 function annulTicketPayment(ticketId,paymentId){
  const x=data.find(a=>a.ticketId===ticketId);if(!x)return;
  const reason=prompt("Motivo de anulación (opcional):","");if(reason===null)return;
- if(!confirm("El pago quedará anulado y dejará de contar como ingreso, pero se conservará en el historial. ¿Continuar?"))return;
+ if(!confirm("El pago desaparecerá de las operaciones activas y dejará de contar como ingreso. Su evidencia quedará en la auditoría. ¿Continuar?"))return;
  try{window.NexumPayments.annulPayment(x,paymentId,reason)}catch(err){alert(err.message);return}
  updateTicketPaymentStatus(x);save();examine(ticketId);
 }
